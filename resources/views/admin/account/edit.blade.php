@@ -1,0 +1,105 @@
+@extends('layouts.admin')
+
+@section('title', 'Akun')
+@section('heading', 'Akun')
+
+@section('content')
+    <div class="admin-page-head">
+        <div>
+            <h1>Akun pengelola</h1>
+            <p>Perbarui nama, email masuk, dan kata sandi panel admin.</p>
+        </div>
+    </div>
+
+    <div class="admin-grid-account">
+        <section class="panel tile">
+            <div class="panel__head">
+                <h2>Profil dan kata sandi</h2>
+            </div>
+
+            @if ($errors->any())
+                <div class="form-alert" role="alert">
+                    <x-icon name="alert" />
+                    <div>
+                        <p><strong>Ada {{ $errors->count() }} isian yang perlu diperbaiki.</strong></p>
+                        <p>Pesan kesalahan tampil di bawah masing-masing isian.</p>
+                    </div>
+                </div>
+            @endif
+
+            <form method="POST" action="{{ route('admin.account.update') }}" class="form">
+                @csrf
+                @method('PUT')
+
+                <div class="form-row">
+                    <div class="field">
+                        <label for="name">Nama lengkap</label>
+                        <input id="name" name="name" type="text" value="{{ old('name', $user->name) }}" required maxlength="80" autocomplete="name" @error('name') aria-invalid="true" aria-describedby="name_error" @enderror>
+                        @error('name')<p class="field-error" id="name_error">{{ $message }}</p>@enderror
+                    </div>
+
+                    <div class="field">
+                        <label for="email">Email masuk</label>
+                        <input id="email" name="email" type="email" value="{{ old('email', $user->email) }}" required maxlength="150" autocomplete="username" @error('email') aria-invalid="true" aria-describedby="email_error" @enderror>
+                        @error('email')<p class="field-error" id="email_error">{{ $message }}</p>@enderror
+                    </div>
+                </div>
+
+                <div class="form-divider">
+                    <h3>Ganti kata sandi</h3>
+                    <p>Kosongkan ketiga isian di bawah bila hanya ingin mengganti nama atau email.</p>
+                </div>
+
+                <div class="field">
+                    <label for="current_password">Kata sandi saat ini</label>
+                    <input id="current_password" name="current_password" type="password" autocomplete="current-password" placeholder="Wajib diisi bila mengganti kata sandi" @error('current_password') aria-invalid="true" aria-describedby="current_password_error" @enderror>
+                    @error('current_password')<p class="field-error" id="current_password_error">{{ $message }}</p>@enderror
+                </div>
+
+                <div class="form-row">
+                    <div class="field">
+                        <label for="password">Kata sandi baru</label>
+                        <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="Minimal 8 karakter" @error('password') aria-invalid="true" aria-describedby="password_error" @enderror>
+                        @error('password')<p class="field-error" id="password_error">{{ $message }}</p>@enderror
+                    </div>
+
+                    <div class="field">
+                        <label for="password_confirmation">Ulangi kata sandi baru</label>
+                        <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" minlength="8" placeholder="Ketik ulang kata sandi baru">
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn--primary btn--lg">Simpan perubahan akun</button>
+                </div>
+            </form>
+        </section>
+
+        <aside class="panel tile panel--info" aria-label="Informasi akun">
+            <div class="account-badge">
+                <span class="admin-avatar admin-avatar--lg" aria-hidden="true">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>
+                <div>
+                    <p class="account-badge__name">{{ $user->name }}</p>
+                    <p class="account-badge__email">{{ $user->email }}</p>
+                </div>
+            </div>
+
+            <dl class="account-facts">
+                <div>
+                    <dt>Peran</dt>
+                    <dd><span class="tag tag--open">Pengelola situs</span></dd>
+                </div>
+                <div>
+                    <dt>Terdaftar sejak</dt>
+                    <dd>{{ $user->created_at?->locale('id')->translatedFormat('j F Y') ?? '-' }}</dd>
+                </div>
+                <div>
+                    <dt>Terakhir diperbarui</dt>
+                    <dd>{{ $user->updated_at?->locale('id')->translatedFormat('j F Y, H.i') ?? '-' }}</dd>
+                </div>
+            </dl>
+
+            <p class="panel__note">Gunakan kata sandi yang kuat dan tidak dipakai di layanan lain. Setelah mengganti email, gunakan email baru untuk masuk berikutnya.</p>
+        </aside>
+    </div>
+@endsection

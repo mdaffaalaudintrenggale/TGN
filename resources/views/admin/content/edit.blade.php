@@ -1,0 +1,617 @@
+@extends('layouts.admin')
+
+@section('title', 'Konten Situs')
+@section('heading', 'Konten situs')
+
+@php
+    $hasOld = session()->hasOldInput();
+
+    $missionRows = $hasOld
+        ? collect(old('mission_title', []))->map(fn ($title, $index) => [
+            'title' => (string) $title,
+            'body' => (string) old("mission_body.$index", ''),
+        ])->values()->all()
+        : ($content['mission'] ?? []);
+
+    $valueRows = $hasOld
+        ? collect(old('values_title', []))->map(fn ($title, $index) => [
+            'title' => (string) $title,
+            'body' => (string) old("values_body.$index", ''),
+        ])->values()->all()
+        : ($content['about']['values'] ?? []);
+
+    $scheduleRows = $hasOld
+        ? collect(old('schedule_day', []))->map(fn ($day, $index) => [
+            'day' => (string) $day,
+            'time' => (string) old("schedule_time.$index", ''),
+            'place' => (string) old("schedule_place.$index", ''),
+            'type' => (string) old("schedule_type.$index", ''),
+        ])->values()->all()
+        : ($content['schedule'] ?? []);
+
+    $faqRows = $hasOld
+        ? collect(old('faq_question', []))->map(fn ($question, $index) => [
+            'question' => (string) $question,
+            'answer' => (string) old("faq_answer.$index", ''),
+        ])->values()->all()
+        : ($content['faq'] ?? []);
+@endphp
+
+@section('content')
+    <div class="admin-page-head">
+        <div>
+            <h1>Konten situs</h1>
+            <p>Ubah nama brand, logo, teks hero, visi dan misi, cerita komunitas, jadwal mingguan, FAQ, dan kontak. Perubahan langsung tampil di situs publik.</p>
+        </div>
+        <div class="admin-page-head__actions">
+            <a class="btn btn--outline" href="{{ route('home') }}" target="_blank" rel="noopener">Lihat situs publik</a>
+        </div>
+    </div>
+
+    @if ($errors->any())
+        <div class="form-alert" role="alert">
+            <x-icon name="alert" />
+            <div>
+                <p><strong>Ada {{ $errors->count() }} isian yang perlu diperbaiki.</strong></p>
+                <p>Pesan kesalahan tampil di bawah masing-masing isian. Periksa juga bagian gambar dan daftar.</p>
+            </div>
+        </div>
+    @endif
+
+    <form method="POST" action="{{ route('admin.content.update') }}" enctype="multipart/form-data" class="admin-form">
+        @csrf
+        @method('PUT')
+
+        <section class="panel tile">
+            <div class="panel__head">
+                <h2>Identitas dan logo</h2>
+            </div>
+
+            <div class="form-grid">
+                <div class="field">
+                    <label for="brand_site_name">Nama situs</label>
+                    <input id="brand_site_name" name="brand[site_name]" type="text" value="{{ old('brand.site_name', $content['brand']['site_name']) }}" required maxlength="80" @error('brand.site_name') aria-invalid="true" aria-describedby="brand_site_name_error" @enderror>
+                    @error('brand.site_name')<p class="field-error" id="brand_site_name_error">{{ $message }}</p>@enderror
+                </div>
+
+                <div class="field">
+                    <label for="brand_tagline">Tagline</label>
+                    <input id="brand_tagline" name="brand[tagline]" type="text" value="{{ old('brand.tagline', $content['brand']['tagline']) }}" maxlength="160" @error('brand.tagline') aria-invalid="true" aria-describedby="brand_tagline_error" @enderror>
+                    @error('brand.tagline')<p class="field-error" id="brand_tagline_error">{{ $message }}</p>@enderror
+                </div>
+
+                <div class="field field--wide">
+                    <label for="brand_footer_note">Catatan footer</label>
+                    <textarea id="brand_footer_note" name="brand[footer_note]" rows="2" maxlength="300" @error('brand.footer_note') aria-invalid="true" aria-describedby="brand_footer_note_error" @enderror>{{ old('brand.footer_note', $content['brand']['footer_note']) }}</textarea>
+                    @error('brand.footer_note')<p class="field-error" id="brand_footer_note_error">{{ $message }}</p>@enderror
+                </div>
+
+                <div class="field field--wide">
+                    <div class="upload-field" data-image-scope>
+                        <div class="upload-field__preview upload-field__preview--logo">
+                            <img src="{{ $content['brand']['logo_url'] ?? '' }}" alt="Logo saat ini" data-image-preview @if (empty($content['brand']['logo_url'])) hidden @endif>
+                        </div>
+                        <div class="upload-field__body">
+                            <div class="field">
+                                <label for="brand_logo">Logo situs <span class="optional">(opsional)</span></label>
+                                <input id="brand_logo" name="brand[logo]" type="file" accept="image/jpeg,image/png,image/webp" data-image-input @error('brand.logo') aria-invalid="true" aria-describedby="brand_logo_error" @enderror>
+                                <p class="field-hint">Format JPG, PNG, atau WebP, maksimal 2 MB. Logo tampil di header, menu seluler, footer, halaman masuk, dan sidebar panel admin. Bila kosong, situs memakai tanda gelombang bawaan.</p>
+                                @error('brand.logo')<p class="field-error" id="brand_logo_error">{{ $message }}</p>@enderror
+                            </div>
+
+                            @if (! empty($content['brand']['logo_url']))
+                                <label class="check">
+                                    <input type="checkbox" name="brand[remove_logo]" value="1" @checked($hasOld && old('brand.remove_logo'))>
+                                    <span>Hapus logo saat ini dan kembali ke tanda bawaan</span>
+                                </label>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel tile">
+            <div class="panel__head">
+                <h2>Bagian hero beranda</h2>
+            </div>
+
+            <div class="form-grid">
+                <div class="field field--wide">
+                    <label for="hero_title">Judul utama</label>
+                    <input id="hero_title" name="hero[title]" type="text" value="{{ old('hero.title', $content['hero']['title']) }}" required maxlength="120" @error('hero.title') aria-invalid="true" aria-describedby="hero_title_error" @enderror>
+                    <p class="field-hint">Usahakan tujuh kata atau kurang agar tetap besar dan rapi di layar lebar.</p>
+                    @error('hero.title')<p class="field-error" id="hero_title_error">{{ $message }}</p>@enderror
+                </div>
+
+                <div class="field field--wide">
+                    <label for="hero_sentence">Kalimat pembuka</label>
+                    <textarea id="hero_sentence" name="hero[sentence]" rows="2" required maxlength="240" @error('hero.sentence') aria-invalid="true" aria-describedby="hero_sentence_error" @enderror>{{ old('hero.sentence', $content['hero']['sentence']) }}</textarea>
+                    @error('hero.sentence')<p class="field-error" id="hero_sentence_error">{{ $message }}</p>@enderror
+                </div>
+
+                <div class="field field--wide">
+                    <label for="hero_image_alt">Teks alternatif foto hero</label>
+                    <input id="hero_image_alt" name="hero[image_alt]" type="text" value="{{ old('hero.image_alt', $content['hero']['image_alt']) }}" required maxlength="160" @error('hero.image_alt') aria-invalid="true" aria-describedby="hero_image_alt_error" @enderror>
+                    <p class="field-hint">Jelaskan isi foto untuk pembaca layar dan mesin pencari.</p>
+                    @error('hero.image_alt')<p class="field-error" id="hero_image_alt_error">{{ $message }}</p>@enderror
+                </div>
+
+                <div class="field">
+                    <label for="hero_image_credit">Kredit fotografer</label>
+                    <input id="hero_image_credit" name="hero[image_credit]" type="text" value="{{ old('hero.image_credit', $content['hero']['image_credit'] ?? '') }}" maxlength="140" placeholder="Nama fotografer atau lembaga" @error('hero.image_credit') aria-invalid="true" aria-describedby="hero_image_credit_error" @enderror>
+                    @error('hero.image_credit')<p class="field-error" id="hero_image_credit_error">{{ $message }}</p>@enderror
+                </div>
+
+                <div class="field">
+                    <label for="hero_image_credit_url">Tautan sumber foto hero</label>
+                    <input id="hero_image_credit_url" name="hero[image_credit_url]" type="url" value="{{ old('hero.image_credit_url', $content['hero']['image_credit_url'] ?? '') }}" maxlength="255" placeholder="https://..." @error('hero.image_credit_url') aria-invalid="true" aria-describedby="hero_image_credit_url_error" @enderror>
+                    @error('hero.image_credit_url')<p class="field-error" id="hero_image_credit_url_error">{{ $message }}</p>@enderror
+                </div>
+
+                <div class="field field--wide">
+                    <div class="upload-field" data-image-scope>
+                        <div class="upload-field__preview">
+                            <img src="{{ $content['hero']['image_url'] }}" alt="Foto hero saat ini" data-image-preview>
+                        </div>
+                        <div class="upload-field__body">
+                            <div class="field">
+                                <label for="hero_image">Ganti foto hero <span class="optional">(opsional)</span></label>
+                                <input id="hero_image" name="hero[image]" type="file" accept="image/jpeg,image/png,image/webp" data-image-input @error('hero.image') aria-invalid="true" aria-describedby="hero_image_error" @enderror>
+                                <p class="field-hint">Format JPG, PNG, atau WebP, maksimal 5 MB. Rasio lanskap 16:9 atau 4:3 paling pas.</p>
+                                @error('hero.image')<p class="field-error" id="hero_image_error">{{ $message }}</p>@enderror
+                            </div>
+
+                            <label class="check">
+                                <input type="checkbox" name="hero[remove_image]" value="1" @checked($hasOld && old('hero.remove_image'))>
+                                <span>Kembalikan ke foto hero bawaan</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="field field--wide">
+                    <div class="upload-field" data-image-scope>
+                        <div class="upload-field__preview">
+                            <img src="{{ $content['hero']['background_url'] ?? '' }}" alt="Gambar latar belakang hero saat ini" data-image-preview @if (empty($content['hero']['background_url'])) hidden @endif>
+                        </div>
+                        <div class="upload-field__body">
+                            <div class="field">
+                                <label for="hero_background">Gambar latar belakang pembuka <span class="optional">(opsional)</span></label>
+                                <input id="hero_background" name="hero[background]" type="file" accept="image/jpeg,image/png,image/webp" data-image-input @error('hero.background') aria-invalid="true" aria-describedby="hero_background_error" @enderror>
+                                <p class="field-hint">Format JPG, PNG, atau WebP, maksimal 5 MB. Tampil di belakang bagian pembuka beranda di atas pola kontur situs. Bila kosong, latar hanya memakai warna dan pola situs.</p>
+                                @error('hero.background')<p class="field-error" id="hero_background_error">{{ $message }}</p>@enderror
+                            </div>
+
+                            @if (! empty($content['hero']['background_url']))
+                                <label class="check">
+                                    <input type="checkbox" name="hero[remove_background]" value="1" @checked($hasOld && old('hero.remove_background'))>
+                                    <span>Hapus gambar latar belakang pembuka</span>
+                                </label>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel tile">
+            <div class="panel__head">
+                <div>
+                    <h2>Tampilan situs</h2>
+                    <p class="panel__meta">Atur mode bawaan, font, dan pola latar. Pengunjung tetap bisa berganti mode gelap atau cerah lewat tombol di navigasi situs.</p>
+                </div>
+            </div>
+
+            @php
+                $appearanceDefaults = \App\Support\SiteSettings::appearanceDefaults();
+                $appearance = array_merge($appearanceDefaults, $content['appearance'] ?? []);
+                $fontPresets = \App\Support\SiteSettings::fontPresets();
+                $modeValue = (string) old('appearance.default_mode', $appearance['default_mode']);
+                $fontValue = (string) old('appearance.font', $appearance['font']);
+                $patternChecked = $hasOld ? (bool) old('appearance.pattern') : (bool) $appearance['pattern'];
+            @endphp
+
+            <div class="form-grid">
+                <div class="field">
+                    <label for="appearance_default_mode">Mode bawaan</label>
+                    <select id="appearance_default_mode" name="appearance[default_mode]" @error('appearance.default_mode') aria-invalid="true" aria-describedby="appearance_default_mode_error" @enderror>
+                        <option value="dark" @selected($modeValue === 'dark')>Gelap</option>
+                        <option value="light" @selected($modeValue === 'light')>Cerah</option>
+                    </select>
+                    <p class="field-hint">Mode yang dipakai pengunjung baru sebelum mereka memilih sendiri.</p>
+                    @error('appearance.default_mode')<p class="field-error" id="appearance_default_mode_error">{{ $message }}</p>@enderror
+                </div>
+
+                <div class="field">
+                    <label for="appearance_font">Font situs</label>
+                    <select id="appearance_font" name="appearance[font]" @error('appearance.font') aria-invalid="true" aria-describedby="appearance_font_error" @enderror>
+                        @foreach ($fontPresets as $fontKey => $fontPreset)
+                            <option value="{{ $fontKey }}" @selected($fontValue === $fontKey)>{{ $fontPreset['label'] }}</option>
+                        @endforeach
+                    </select>
+                    <p class="field-hint">Berlaku untuk judul dan teks isi di seluruh halaman publik serta panel anggota.</p>
+                    @error('appearance.font')<p class="field-error" id="appearance_font_error">{{ $message }}</p>@enderror
+                </div>
+
+                <div class="field field--wide">
+                    <label class="check">
+                        <input type="checkbox" name="appearance[pattern]" value="1" @checked($patternChecked)>
+                        <span>Tampilkan pola kontur animasi di latar belakang situs</span>
+                    </label>
+                    <p class="field-hint">Kontur animasi tampil tipis di belakang seluruh halaman publik dan halaman masuk, mengikuti palet mode yang aktif, dan berhenti bergerak bila pengunjung memilih mode gerak minimal.</p>
+                    @error('appearance.pattern')<p class="field-error" id="appearance_pattern_error">{{ $message }}</p>@enderror
+                </div>
+            </div>
+        </section>
+
+        <section class="panel tile">
+            <div class="panel__head">
+                <h2>Visi dan misi beranda</h2>
+            </div>
+
+            <div class="form-grid">
+                <div class="field field--wide">
+                    <label for="vision_title">Judul visi</label>
+                    <input id="vision_title" name="vision[title]" type="text" value="{{ old('vision.title', $content['vision']['title']) }}" required maxlength="120" @error('vision.title') aria-invalid="true" aria-describedby="vision_title_error" @enderror>
+                    <p class="field-hint">Tampil sebagai judul besar di bagian visi beranda. Usahakan singkat dan mudah diingat.</p>
+                    @error('vision.title')<p class="field-error" id="vision_title_error">{{ $message }}</p>@enderror
+                </div>
+
+                <div class="field field--wide">
+                    <label for="vision_body">Isi visi</label>
+                    <textarea id="vision_body" name="vision[body]" rows="3" required maxlength="600" @error('vision.body') aria-invalid="true" aria-describedby="vision_body_error" @enderror>{{ old('vision.body', $content['vision']['body']) }}</textarea>
+                    @error('vision.body')<p class="field-error" id="vision_body_error">{{ $message }}</p>@enderror
+                </div>
+
+                <div class="field field--wide">
+                    <div class="repeater" data-repeater="mission">
+                        <div class="repeater__head">
+                            <h3>Misi komunitas</h3>
+                            <p>Baris yang belum lengkap akan diabaikan saat disimpan. Tampil sebagai kartu bernomor di beranda.</p>
+                        </div>
+                        <div class="repeater__rows" data-repeater-rows>
+                            @foreach ($missionRows as $index => $row)
+                                <div class="repeater-row" data-repeater-row>
+                                    <div class="field">
+                                        <label for="mission_title_{{ $index }}">Judul misi</label>
+                                        <input id="mission_title_{{ $index }}" name="mission_title[]" type="text" value="{{ $row['title'] }}" maxlength="80" placeholder="Contoh: Buka pintu untuk pemula">
+                                    </div>
+                                    <div class="field">
+                                        <label for="mission_body_{{ $index }}">Penjelasan</label>
+                                        <input id="mission_body_{{ $index }}" name="mission_body[]" type="text" value="{{ $row['body'] }}" maxlength="240" placeholder="Satu kalimat yang menjelaskan misi ini">
+                                    </div>
+                                    <button type="button" class="btn btn--ghost btn--xs repeater-row__remove" data-remove-row>Hapus baris</button>
+                                </div>
+                            @endforeach
+                        </div>
+                        <button type="button" class="btn btn--outline btn--sm" data-add-row="mission">
+                            <x-icon name="plus" width="18" height="18" />
+                            Tambah misi
+                        </button>
+                        <template id="mission-row-template">
+                            <div class="repeater-row" data-repeater-row>
+                                <div class="field">
+                                    <label><span>Judul misi</span><input type="text" name="mission_title[]" maxlength="80" placeholder="Contoh: Buka pintu untuk pemula"></label>
+                                </div>
+                                <div class="field">
+                                    <label><span>Penjelasan</span><input type="text" name="mission_body[]" maxlength="240" placeholder="Satu kalimat yang menjelaskan misi ini"></label>
+                                </div>
+                                <button type="button" class="btn btn--ghost btn--xs repeater-row__remove" data-remove-row>Hapus baris</button>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel tile">
+            <div class="panel__head">
+                <h2>Cerita komunitas</h2>
+            </div>
+
+            <div class="form-grid">
+                <div class="field field--wide">
+                    <label for="about_title">Judul bagian tentang</label>
+                    <input id="about_title" name="about[title]" type="text" value="{{ old('about.title', $content['about']['title']) }}" required maxlength="160" @error('about.title') aria-invalid="true" aria-describedby="about_title_error" @enderror>
+                    @error('about.title')<p class="field-error" id="about_title_error">{{ $message }}</p>@enderror
+                </div>
+
+                <div class="field field--wide">
+                    <label for="about_body">Isi cerita</label>
+                    <textarea id="about_body" name="about[body]" rows="6" required maxlength="4000" @error('about.body') aria-invalid="true" aria-describedby="about_body_error" @enderror>{{ old('about.body', $content['about']['body']) }}</textarea>
+                    <p class="field-hint">Pisahkan paragraf dengan satu baris kosong.</p>
+                    @error('about.body')<p class="field-error" id="about_body_error">{{ $message }}</p>@enderror
+                </div>
+
+                <div class="field field--wide">
+                    <label for="about_image_alt">Teks alternatif foto tentang</label>
+                    <input id="about_image_alt" name="about[image_alt]" type="text" value="{{ old('about.image_alt', $content['about']['image_alt']) }}" required maxlength="160" @error('about.image_alt') aria-invalid="true" aria-describedby="about_image_alt_error" @enderror>
+                    @error('about.image_alt')<p class="field-error" id="about_image_alt_error">{{ $message }}</p>@enderror
+                </div>
+
+                <div class="field">
+                    <label for="about_image_credit">Kredit fotografer</label>
+                    <input id="about_image_credit" name="about[image_credit]" type="text" value="{{ old('about.image_credit', $content['about']['image_credit'] ?? '') }}" maxlength="140" @error('about.image_credit') aria-invalid="true" aria-describedby="about_image_credit_error" @enderror>
+                    @error('about.image_credit')<p class="field-error" id="about_image_credit_error">{{ $message }}</p>@enderror
+                </div>
+
+                <div class="field">
+                    <label for="about_image_credit_url">Tautan sumber foto tentang</label>
+                    <input id="about_image_credit_url" name="about[image_credit_url]" type="url" value="{{ old('about.image_credit_url', $content['about']['image_credit_url'] ?? '') }}" maxlength="255" placeholder="https://..." @error('about.image_credit_url') aria-invalid="true" aria-describedby="about_image_credit_url_error" @enderror>
+                    @error('about.image_credit_url')<p class="field-error" id="about_image_credit_url_error">{{ $message }}</p>@enderror
+                </div>
+
+                <div class="field field--wide">
+                    <div class="upload-field" data-image-scope>
+                        <div class="upload-field__preview">
+                            <img src="{{ $content['about']['image_url'] }}" alt="Foto tentang saat ini" data-image-preview>
+                        </div>
+                        <div class="upload-field__body">
+                            <div class="field">
+                                <label for="about_image">Ganti foto tentang <span class="optional">(opsional)</span></label>
+                                <input id="about_image" name="about[image]" type="file" accept="image/jpeg,image/png,image/webp" data-image-input @error('about.image') aria-invalid="true" aria-describedby="about_image_error" @enderror>
+                                <p class="field-hint">Format JPG, PNG, atau WebP, maksimal 5 MB.</p>
+                                @error('about.image')<p class="field-error" id="about_image_error">{{ $message }}</p>@enderror
+                            </div>
+
+                            <label class="check">
+                                <input type="checkbox" name="about[remove_image]" value="1" @checked($hasOld && old('about.remove_image'))>
+                                <span>Kembalikan ke foto tentang bawaan</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="field field--wide">
+                    <div class="repeater" data-repeater="values">
+                        <div class="repeater__head">
+                            <h3>Nilai yang kami pegang</h3>
+                            <p>Baris yang belum lengkap akan diabaikan saat disimpan.</p>
+                        </div>
+                        <div class="repeater__rows" data-repeater-rows>
+                            @foreach ($valueRows as $index => $row)
+                                <div class="repeater-row" data-repeater-row>
+                                    <div class="field">
+                                        <label for="values_title_{{ $index }}">Judul nilai</label>
+                                        <input id="values_title_{{ $index }}" name="values_title[]" type="text" value="{{ $row['title'] }}" maxlength="80" placeholder="Contoh: Semua pace diterima">
+                                    </div>
+                                    <div class="field">
+                                        <label for="values_body_{{ $index }}">Penjelasan</label>
+                                        <input id="values_body_{{ $index }}" name="values_body[]" type="text" value="{{ $row['body'] }}" maxlength="240" placeholder="Satu kalimat yang menjelaskan nilai ini">
+                                    </div>
+                                    <button type="button" class="btn btn--ghost btn--xs repeater-row__remove" data-remove-row>Hapus baris</button>
+                                </div>
+                            @endforeach
+                        </div>
+                        <button type="button" class="btn btn--outline btn--sm" data-add-row="values">
+                            <x-icon name="plus" width="18" height="18" />
+                            Tambah nilai
+                        </button>
+                        <template id="values-row-template">
+                            <div class="repeater-row" data-repeater-row>
+                                <div class="field">
+                                    <label><span>Judul nilai</span><input type="text" name="values_title[]" maxlength="80" placeholder="Contoh: Semua pace diterima"></label>
+                                </div>
+                                <div class="field">
+                                    <label><span>Penjelasan</span><input type="text" name="values_body[]" maxlength="240" placeholder="Satu kalimat yang menjelaskan nilai ini"></label>
+                                </div>
+                                <button type="button" class="btn btn--ghost btn--xs repeater-row__remove" data-remove-row>Hapus baris</button>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel tile">
+            <div class="panel__head">
+                <h2>Jadwal latihan mingguan</h2>
+            </div>
+
+            <div class="repeater" data-repeater="schedule">
+                <div class="repeater__rows" data-repeater-rows>
+                    @foreach ($scheduleRows as $index => $row)
+                        <div class="repeater-row repeater-row--schedule" data-repeater-row>
+                            <div class="field">
+                                <label for="schedule_day_{{ $index }}">Hari</label>
+                                <input id="schedule_day_{{ $index }}" name="schedule_day[]" type="text" value="{{ $row['day'] }}" maxlength="20" placeholder="Selasa">
+                            </div>
+                            <div class="field">
+                                <label for="schedule_time_{{ $index }}">Jam</label>
+                                <input id="schedule_time_{{ $index }}" name="schedule_time[]" type="text" value="{{ $row['time'] }}" maxlength="10" placeholder="05.30">
+                            </div>
+                            <div class="field">
+                                <label for="schedule_place_{{ $index }}">Titik kumpul</label>
+                                <input id="schedule_place_{{ $index }}" name="schedule_place[]" type="text" value="{{ $row['place'] }}" maxlength="100" placeholder="Gedung Sate">
+                            </div>
+                            <div class="field">
+                                <label for="schedule_type_{{ $index }}">Jenis latihan</label>
+                                <input id="schedule_type_{{ $index }}" name="schedule_type[]" type="text" value="{{ $row['type'] }}" maxlength="80" placeholder="Easy run 5 km">
+                            </div>
+                            <button type="button" class="btn btn--ghost btn--xs repeater-row__remove" data-remove-row>Hapus baris</button>
+                        </div>
+                    @endforeach
+                </div>
+                <button type="button" class="btn btn--outline btn--sm" data-add-row="schedule">
+                    <x-icon name="plus" width="18" height="18" />
+                    Tambah jadwal
+                </button>
+                <template id="schedule-row-template">
+                    <div class="repeater-row repeater-row--schedule" data-repeater-row>
+                        <div class="field">
+                            <label><span>Hari</span><input type="text" name="schedule_day[]" maxlength="20" placeholder="Selasa"></label>
+                        </div>
+                        <div class="field">
+                            <label><span>Jam</span><input type="text" name="schedule_time[]" maxlength="10" placeholder="05.30"></label>
+                        </div>
+                        <div class="field">
+                            <label><span>Titik kumpul</span><input type="text" name="schedule_place[]" maxlength="100" placeholder="Gedung Sate"></label>
+                        </div>
+                        <div class="field">
+                            <label><span>Jenis latihan</span><input type="text" name="schedule_type[]" maxlength="80" placeholder="Easy run 5 km"></label>
+                        </div>
+                        <button type="button" class="btn btn--ghost btn--xs repeater-row__remove" data-remove-row>Hapus baris</button>
+                    </div>
+                </template>
+            </div>
+        </section>
+
+        <section class="panel tile">
+            <div class="panel__head">
+                <h2>Pertanyaan yang sering ditanyakan</h2>
+            </div>
+
+            <div class="repeater" data-repeater="faq">
+                <div class="repeater__rows" data-repeater-rows>
+                    @foreach ($faqRows as $index => $row)
+                        <div class="repeater-row repeater-row--faq" data-repeater-row>
+                            <div class="field">
+                                <label for="faq_question_{{ $index }}">Pertanyaan</label>
+                                <input id="faq_question_{{ $index }}" name="faq_question[]" type="text" value="{{ $row['question'] }}" maxlength="160" placeholder="Contoh: Apakah pemula boleh ikut?">
+                            </div>
+                            <div class="field">
+                                <label for="faq_answer_{{ $index }}">Jawaban</label>
+                                <textarea id="faq_answer_{{ $index }}" name="faq_answer[]" rows="2" maxlength="500" placeholder="Jawaban singkat dan jelas">{{ $row['answer'] }}</textarea>
+                            </div>
+                            <button type="button" class="btn btn--ghost btn--xs repeater-row__remove" data-remove-row>Hapus baris</button>
+                        </div>
+                    @endforeach
+                </div>
+                <button type="button" class="btn btn--outline btn--sm" data-add-row="faq">
+                    <x-icon name="plus" width="18" height="18" />
+                    Tambah pertanyaan
+                </button>
+                <template id="faq-row-template">
+                    <div class="repeater-row repeater-row--faq" data-repeater-row>
+                        <div class="field">
+                            <label><span>Pertanyaan</span><input type="text" name="faq_question[]" maxlength="160" placeholder="Contoh: Apakah pemula boleh ikut?"></label>
+                        </div>
+                        <div class="field">
+                            <label><span>Jawaban</span><textarea name="faq_answer[]" rows="2" maxlength="500" placeholder="Jawaban singkat dan jelas"></textarea></label>
+                        </div>
+                        <button type="button" class="btn btn--ghost btn--xs repeater-row__remove" data-remove-row>Hapus baris</button>
+                    </div>
+                </template>
+            </div>
+        </section>
+
+        <section class="panel tile">
+            <div class="panel__head">
+                <div>
+                    <h2>Warna situs</h2>
+                    <p class="panel__meta">Palet mode gelap untuk semua halaman publik dan halaman masuk. Kode warna wajib heksadesimal 6 digit, contoh #c6b1ff.</p>
+                </div>
+            </div>
+
+            @php
+                $themeDefaults = \App\Support\SiteSettings::themeDefaults();
+                $themeLabels = \App\Support\SiteSettings::themeLabels();
+            @endphp
+
+            <div class="theme-grid">
+                @foreach ($themeLabels as $themeKey => $themeLabel)
+                    @php
+                        $themeDefault = $themeDefaults[$themeKey] ?? '#000000';
+                        $themeOld = old("theme.$themeKey", $content['theme'][$themeKey] ?? $themeDefault);
+                        $themePicker = preg_match('/^#[0-9a-fA-F]{6}$/', (string) $themeOld) === 1
+                            ? strtolower((string) $themeOld)
+                            : $themeDefault;
+                    @endphp
+                    <div class="field theme-field" data-theme-field>
+                        <label for="theme_{{ $themeKey }}">{{ $themeLabel }}</label>
+                        <div class="theme-field__control">
+                            <input type="color" value="{{ $themePicker }}" data-theme-picker="{{ $themeKey }}" aria-label="Pilih warna {{ $themeLabel }} mode gelap">
+                            <input id="theme_{{ $themeKey }}" name="theme[{{ $themeKey }}]" type="text" value="{{ $themeOld }}" required maxlength="7" pattern="#[0-9a-fA-F]{6}" spellcheck="false" autocomplete="off" data-theme-hex="{{ $themeKey }}" @error("theme.$themeKey") aria-invalid="true" aria-describedby="theme_{{ $themeKey }}_error" @enderror>
+                        </div>
+                        @error("theme.$themeKey")<p class="field-error" id="theme_{{ $themeKey }}_error">{{ $message }}</p>@enderror
+                    </div>
+                @endforeach
+            </div>
+        </section>
+
+        <section class="panel tile">
+            <div class="panel__head">
+                <div>
+                    <h2>Warna situs mode cerah</h2>
+                    <p class="panel__meta">Palet mode terang. Latar utama bawaan krem lembut; ubah bebas selama kontras teks tetap nyaman dibaca. Kode warna wajib heksadesimal 6 digit.</p>
+                </div>
+            </div>
+
+            @php
+                $themeLightDefaults = \App\Support\SiteSettings::themeLightDefaults();
+                $themeLightColors = $content['theme_light'] ?? [];
+            @endphp
+
+            <div class="theme-grid">
+                @foreach ($themeLabels as $themeKey => $themeLabel)
+                    @php
+                        $themeDefault = $themeLightDefaults[$themeKey] ?? '#ffffff';
+                        $themeOld = old("theme_light.$themeKey", $themeLightColors[$themeKey] ?? $themeDefault);
+                        $themePicker = preg_match('/^#[0-9a-fA-F]{6}$/', (string) $themeOld) === 1
+                            ? strtolower((string) $themeOld)
+                            : $themeDefault;
+                    @endphp
+                    <div class="field theme-field" data-theme-field>
+                        <label for="theme_light_{{ $themeKey }}">{{ $themeLabel }}</label>
+                        <div class="theme-field__control">
+                            <input type="color" value="{{ $themePicker }}" data-theme-picker="{{ $themeKey }}" aria-label="Pilih warna {{ $themeLabel }} mode cerah">
+                            <input id="theme_light_{{ $themeKey }}" name="theme_light[{{ $themeKey }}]" type="text" value="{{ $themeOld }}" required maxlength="7" pattern="#[0-9a-fA-F]{6}" spellcheck="false" autocomplete="off" data-theme-hex="{{ $themeKey }}" @error("theme_light.$themeKey") aria-invalid="true" aria-describedby="theme_light_{{ $themeKey }}_error" @enderror>
+                        </div>
+                        @error("theme_light.$themeKey")<p class="field-error" id="theme_light_{{ $themeKey }}_error">{{ $message }}</p>@enderror
+                    </div>
+                @endforeach
+            </div>
+        </section>
+
+        <section class="panel tile">
+            <div class="panel__head">
+                <h2>Kontak dan media sosial</h2>
+            </div>
+
+            <div class="form-grid">
+                <div class="field">
+                    <label for="contact_email">Email</label>
+                    <input id="contact_email" name="contact[email]" type="email" value="{{ old('contact.email', $content['contact']['email'] ?? '') }}" maxlength="120" @error('contact.email') aria-invalid="true" aria-describedby="contact_email_error" @enderror>
+                    @error('contact.email')<p class="field-error" id="contact_email_error">{{ $message }}</p>@enderror
+                </div>
+
+                <div class="field">
+                    <label for="contact_whatsapp">Nomor WhatsApp</label>
+                    <input id="contact_whatsapp" name="contact[whatsapp]" type="text" value="{{ old('contact.whatsapp', $content['contact']['whatsapp'] ?? '') }}" required maxlength="30" placeholder="6281234567890" @error('contact.whatsapp') aria-invalid="true" aria-describedby="contact_whatsapp_error" @enderror>
+                    <p class="field-hint">Gunakan format internasional tanpa tanda plus, contoh 6281234567890.</p>
+                    @error('contact.whatsapp')<p class="field-error" id="contact_whatsapp_error">{{ $message }}</p>@enderror
+                </div>
+
+                <div class="field">
+                    <label for="contact_instagram">Instagram</label>
+                    <input id="contact_instagram" name="contact[instagram]" type="text" value="{{ old('contact.instagram', $content['contact']['instagram'] ?? '') }}" maxlength="60" placeholder="@gelombangrun" @error('contact.instagram') aria-invalid="true" aria-describedby="contact_instagram_error" @enderror>
+                    @error('contact.instagram')<p class="field-error" id="contact_instagram_error">{{ $message }}</p>@enderror
+                </div>
+
+                <div class="field">
+                    <label for="contact_strava">Nama klub Strava</label>
+                    <input id="contact_strava" name="contact[strava]" type="text" value="{{ old('contact.strava', $content['contact']['strava'] ?? '') }}" maxlength="80" @error('contact.strava') aria-invalid="true" aria-describedby="contact_strava_error" @enderror>
+                    @error('contact.strava')<p class="field-error" id="contact_strava_error">{{ $message }}</p>@enderror
+                </div>
+
+                <div class="field field--wide">
+                    <label for="contact_address">Alamat sekretariat</label>
+                    <input id="contact_address" name="contact[address]" type="text" value="{{ old('contact.address', $content['contact']['address'] ?? '') }}" maxlength="200" @error('contact.address') aria-invalid="true" aria-describedby="contact_address_error" @enderror>
+                    @error('contact.address')<p class="field-error" id="contact_address_error">{{ $message }}</p>@enderror
+                </div>
+
+                <div class="field field--wide">
+                    <label for="contact_maps_url">Tautan peta</label>
+                    <input id="contact_maps_url" name="contact[maps_url]" type="url" value="{{ old('contact.maps_url', $content['contact']['maps_url'] ?? '') }}" maxlength="255" placeholder="https://maps.google.com/?q=..." @error('contact.maps_url') aria-invalid="true" aria-describedby="contact_maps_url_error" @enderror>
+                    @error('contact.maps_url')<p class="field-error" id="contact_maps_url_error">{{ $message }}</p>@enderror
+                </div>
+            </div>
+        </section>
+
+        <div class="form-actions form-actions--admin">
+            <button type="submit" class="btn btn--primary btn--lg">Simpan konten situs</button>
+            <a class="btn btn--outline btn--lg" href="{{ route('admin.dashboard') }}">Batal</a>
+        </div>
+    </form>
+@endsection

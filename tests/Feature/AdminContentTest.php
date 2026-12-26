@@ -1,0 +1,567 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use App\Support\SiteSettings;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Tests\TestCase;
+
+class AdminContentTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $admin;
+
+    /** @var list<string> */
+    private array $uploadedFiles = [];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->admin = User::factory()->admin()->create();
+    }
+
+    protected function tearDown(): void
+    {
+        foreach ($this->uploadedFiles as $path) {
+            if (is_file($path)) {
+                unlink($path);
+            }
+        }
+
+        parent::tearDown();
+    }
+
+    private function seedUpload(string $originalName = 'gambar.jpg'): UploadedFile
+    {
+        return $this->fakeImageUpload($originalName);
+    }
+
+    private function trackUpload(?string $url): void
+    {
+        if ($url && str_starts_with($url, '/uploads/')) {
+            $this->uploadedFiles[] = public_path(ltrim($url, '/'));
+        }
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function payload(array $overrides = []): array
+    {
+        return array_replace_recursive([
+            'brand' => [
+                'site_name' => 'Gelombang Run Bandung',
+                'tagline' => 'Lari bareng tiap minggu.',
+                'footer_note' => 'Komunitas lari pagi terbuka untuk semua.',
+            ],
+            'hero' => [
+                'title' => 'Lari pagi, pulang bawa cerita.',
+                'sentence' => 'Ikut lari santai lalu sarapan bersama di Bandung.',
+                'image_alt' => 'Peserta lari pagi di taman kota',
+                'image_credit' => 'Fotografer Komunitas',
+                'image_credit_url' => 'https://example.com/hero',
+            ],
+            'vision' => [
+                'title' => 'Lari jadi kebiasaan yang bikin kangen.',
+                'body' => 'Ruang aman untuk mulai berlari di Bandung.',
+            ],
+            'mission_title' => ['Buka pintu untuk pemula', 'Temani sampai terbiasa', ''],
+            'mission_body' => ['Sesi santai tiap minggu.', 'Dari 5K pertama sampai event berbayar.', ''],
+            'about' => [
+                'title' => 'Berlari tanpa tekanan waktu.',
+                'body' => "Paragraf pertama cerita komunitas.\n\nParagraf kedua tentang jadwal latihan.",
+                'image_alt' => 'Kelompok pelari melintasi taman',
+                'image_credit' => 'Fotografer Komunitas',
+                'image_credit_url' => 'https://example.com/about',
+            ],
+            'values_title' => ['Semua pace diterima', 'Rute aman', ''],
+            'values_body' => ['Pemandu menyesuaikan ritme.', 'Pos air tersedia di tiap 3 km.', ''],
+            'schedule_day' => ['Senin', 'Rabu', ''],
+            'schedule_time' => ['05.30', '16.00', ''],
+            'schedule_place' => ['Gedung Sate', 'Taman Film', ''],
+            'schedule_type' => ['Easy run 5K', 'Interval 6x400m', ''],
+            'faq_question' => ['Apakah pemula boleh ikut?', 'Apakah ada bagasi?', ''],
+            'faq_answer' => ['Boleh, ada pace group santai.', 'Ada, di titik kumpul.', ''],
+            'contact' => [
+                'email' => 'halo@example.com',
+                'whatsapp' => '628111222333',
+                'instagram' => '@gelombangrunbandung',
+                'strava' => 'Gelombang Run Bandung',
+                'address' => 'Jl. Dipatiukur No. 21, Bandung',
+                'maps_url' => 'https://maps.google.com/?q=Gedung+Sate',
+            ],
+        ], $overrides);
+    }
+
+    public function test_content_editor_renders_defaults_without_saved_settings(): void
+    {
+        $this->actingAs($this->admin)
+            ->get(route('admin.content.edit'))
+            ->assertOk()
+            ->assertSee('Konten situs')
+            ->assertSee('Lari pagi, pulang bawa teman.')
+            ->assertSee('Gelombang Run')
+            ->assertSee('Bukan soal siapa paling cepat.')
+            ->assertSee('Warna situs')
+            ->assertSee('Bingkai foto')
+            ->assertSee('name="theme[frame]"', false);
+    }
+
+    public function test_partial_saved_settings_are_merged_with_defaults(): void
+    {
+        SiteSettings::save([
+            'brand' => ['site_name' => 'Nama Tersimpan'],
+        ]);
+
+        $content = SiteSettings::all();
+
+        $this->assertSame('Nama Tersimpan', $content['brand']['site_name']);
+        $this->assertSame('Lari bareng, pulang bawa cerita.', $content['brand']['tagline']);
+        $this->assertSame('Lari pagi, pulang bawa teman.', $content['hero']['title']);
+        $this->assertNotEmpty($content['schedule']);
+        $this->assertNotEmpty($content['faq']);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.content.edit'))
+            ->assertOk()
+            ->assertSee('Nama Tersimpan')
+            ->assertSee('Lari pagi, pulang bawa teman.');
+    }
+
+    public function test_admin_can_save_all_content_fields_and_repeaters(): void
+    {
+        $this->actingAs($this->admin)
+            ->put(route('admin.content.update'), $this->payload())
+            ->assertRedirect(route('admin.content.edit'))
+            ->assertSessionHas('success');
+
+        $content = SiteSettings::all();
+
+        $this->assertSame('Gelombang Run Bandung', $content['brand']['site_name']);
+        $this->assertSame('Lari bareng tiap minggu.', $content['brand']['tagline']);
+        $this->assertSame('Komunitas lari pagi terbuka untuk semua.', $content['brand']['footer_note']);
+        $this->assertSame('Lari pagi, pulang bawa cerita.', $content['hero']['title']);
+        $this->assertSame('Ikut lari santai lalu sarapan bersama di Bandung.', $content['hero']['sentence']);
+        $this->assertSame('/images/seed/hero.jpg', $content['hero']['image_url']);
+        $this->assertSame('Fotografer Komunitas', $content['hero']['image_credit']);
+        $this->assertSame('https://example.com/hero', $content['hero']['image_credit_url']);
+        $this->assertSame('Lari jadi kebiasaan yang bikin kangen.', $content['vision']['title']);
+        $this->assertSame('Ruang aman untuk mulai berlari di Bandung.', $content['vision']['body']);
+        $this->assertSame([
+            ['title' => 'Buka pintu untuk pemula', 'body' => 'Sesi santai tiap minggu.'],
+            ['title' => 'Temani sampai terbiasa', 'body' => 'Dari 5K pertama sampai event berbayar.'],
+        ], $content['mission']);
+        $this->assertSame('Berlari tanpa tekanan waktu.', $content['about']['title']);
+        $this->assertSame("Paragraf pertama cerita komunitas.\n\nParagraf kedua tentang jadwal latihan.", $content['about']['body']);
+        $this->assertSame('/images/seed/about.jpg', $content['about']['image_url']);
+        $this->assertSame([
+            ['title' => 'Semua pace diterima', 'body' => 'Pemandu menyesuaikan ritme.'],
+            ['title' => 'Rute aman', 'body' => 'Pos air tersedia di tiap 3 km.'],
+        ], $content['about']['values']);
+        $this->assertSame([
+            ['day' => 'Senin', 'time' => '05.30', 'place' => 'Gedung Sate', 'type' => 'Easy run 5K'],
+            ['day' => 'Rabu', 'time' => '16.00', 'place' => 'Taman Film', 'type' => 'Interval 6x400m'],
+        ], $content['schedule']);
+        $this->assertSame([
+            ['question' => 'Apakah pemula boleh ikut?', 'answer' => 'Boleh, ada pace group santai.'],
+            ['question' => 'Apakah ada bagasi?', 'answer' => 'Ada, di titik kumpul.'],
+        ], $content['faq']);
+        $this->assertSame('halo@example.com', $content['contact']['email']);
+        $this->assertSame('628111222333', $content['contact']['whatsapp']);
+        $this->assertSame('@gelombangrunbandung', $content['contact']['instagram']);
+        $this->assertSame('Gelombang Run Bandung', $content['contact']['strava']);
+        $this->assertSame('Jl. Dipatiukur No. 21, Bandung', $content['contact']['address']);
+        $this->assertSame('https://maps.google.com/?q=Gedung+Sate', $content['contact']['maps_url']);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('Gelombang Run Bandung')
+            ->assertSee('Lari pagi, pulang bawa cerita.')
+            ->assertSee('Ikut lari santai lalu sarapan bersama di Bandung.')
+            ->assertSee('Fotografer Komunitas')
+            ->assertSee('Lari jadi kebiasaan yang bikin kangen.')
+            ->assertSee('Ruang aman untuk mulai berlari di Bandung.')
+            ->assertSee('Buka pintu untuk pemula')
+            ->assertSee('Sesi santai tiap minggu.')
+            ->assertSee('Temani sampai terbiasa')
+            ->assertSee('Dari 5K pertama sampai event berbayar.')
+            ->assertSee('Apakah pemula boleh ikut?')
+            ->assertSee('Boleh, ada pace group santai.')
+            ->assertDontSee('id="jadwal-lari"', false);
+
+        $this->get(route('events.index'))
+            ->assertOk()
+            ->assertSee('Senin')
+            ->assertSee('Easy run 5K')
+            ->assertSee('Rabu')
+            ->assertSee('Interval 6x400m');
+
+        $this->get(route('about'))
+            ->assertOk()
+            ->assertSee('Berlari tanpa tekanan waktu.')
+            ->assertSee('Semua pace diterima')
+            ->assertSee('Pos air tersedia di tiap 3 km.')
+            ->assertSee('628111222333');
+    }
+
+    public function test_admin_can_upload_replace_and_remove_brand_logo(): void
+    {
+        $this->actingAs($this->admin)
+            ->put(route('admin.content.update'), $this->payload([
+                'brand' => ['logo' => $this->seedUpload('logo-pertama.jpg')],
+            ]))
+            ->assertRedirect(route('admin.content.edit'));
+
+        $firstLogo = SiteSettings::all()['brand']['logo_url'];
+        $this->trackUpload($firstLogo);
+        $firstPath = public_path(ltrim((string) $firstLogo, '/'));
+
+        $this->assertStringStartsWith('/uploads/logo/', (string) $firstLogo);
+        $this->assertFileExists($firstPath);
+
+        $this->actingAs($this->admin)
+            ->put(route('admin.content.update'), $this->payload([
+                'brand' => ['logo' => $this->seedUpload('logo-kedua.jpg')],
+            ]))
+            ->assertRedirect(route('admin.content.edit'));
+
+        $secondLogo = SiteSettings::all()['brand']['logo_url'];
+        $this->trackUpload($secondLogo);
+        $secondPath = public_path(ltrim((string) $secondLogo, '/'));
+
+        $this->assertNotSame($firstLogo, $secondLogo);
+        $this->assertFileDoesNotExist($firstPath);
+        $this->assertFileExists($secondPath);
+
+        $this->actingAs($this->admin)
+            ->put(route('admin.content.update'), $this->payload([
+                'brand' => ['remove_logo' => '1'],
+            ]))
+            ->assertRedirect(route('admin.content.edit'));
+
+        $this->assertNull(SiteSettings::all()['brand']['logo_url']);
+        $this->assertFileDoesNotExist($secondPath);
+    }
+
+    public function test_admin_can_replace_and_restore_hero_and_about_images(): void
+    {
+        $this->actingAs($this->admin)
+            ->put(route('admin.content.update'), $this->payload([
+                'hero' => ['image' => $this->seedUpload('hero.jpg')],
+                'about' => ['image' => $this->seedUpload('about.jpg')],
+            ]))
+            ->assertRedirect(route('admin.content.edit'));
+
+        $content = SiteSettings::all();
+        $heroImage = $content['hero']['image_url'];
+        $aboutImage = $content['about']['image_url'];
+        $this->trackUpload($heroImage);
+        $this->trackUpload($aboutImage);
+        $heroPath = public_path(ltrim((string) $heroImage, '/'));
+        $aboutPath = public_path(ltrim((string) $aboutImage, '/'));
+
+        $this->assertStringStartsWith('/uploads/hero/', (string) $heroImage);
+        $this->assertStringStartsWith('/uploads/about/', (string) $aboutImage);
+        $this->assertFileExists($heroPath);
+        $this->assertFileExists($aboutPath);
+
+        $this->actingAs($this->admin)
+            ->put(route('admin.content.update'), $this->payload([
+                'hero' => ['remove_image' => '1'],
+                'about' => ['remove_image' => '1'],
+            ]))
+            ->assertRedirect(route('admin.content.edit'));
+
+        $content = SiteSettings::all();
+
+        $this->assertSame('/images/seed/hero.jpg', $content['hero']['image_url']);
+        $this->assertSame('/images/seed/about.jpg', $content['about']['image_url']);
+        $this->assertSame(SiteSettings::defaults()['hero']['image_alt'], $content['hero']['image_alt']);
+        $this->assertSame(SiteSettings::defaults()['about']['image_credit'], $content['about']['image_credit']);
+        $this->assertFileDoesNotExist($heroPath);
+        $this->assertFileDoesNotExist($aboutPath);
+        $this->assertFileExists(public_path('images/seed/hero.jpg'));
+        $this->assertFileExists(public_path('images/seed/about.jpg'));
+    }
+
+    public function test_removing_default_images_does_not_delete_seed_assets(): void
+    {
+        $defaults = SiteSettings::defaults();
+
+        $this->actingAs($this->admin)
+            ->put(route('admin.content.update'), $this->payload([
+                'hero' => [
+                    'remove_image' => '1',
+                    'image_alt' => $defaults['hero']['image_alt'],
+                    'image_credit' => $defaults['hero']['image_credit'],
+                    'image_credit_url' => $defaults['hero']['image_credit_url'],
+                ],
+                'about' => [
+                    'remove_image' => '1',
+                    'image_alt' => $defaults['about']['image_alt'],
+                    'image_credit' => $defaults['about']['image_credit'],
+                    'image_credit_url' => $defaults['about']['image_credit_url'],
+                ],
+            ]))
+            ->assertRedirect(route('admin.content.edit'));
+
+        $content = SiteSettings::all();
+
+        $this->assertSame('/images/seed/hero.jpg', $content['hero']['image_url']);
+        $this->assertSame('/images/seed/about.jpg', $content['about']['image_url']);
+        $this->assertFileExists(public_path('images/seed/hero.jpg'));
+        $this->assertFileExists(public_path('images/seed/about.jpg'));
+    }
+
+    public function test_content_validation_rejects_missing_fields_bad_urls_and_non_images(): void
+    {
+        $this->actingAs($this->admin)
+            ->from(route('admin.content.edit'))
+            ->put(route('admin.content.update'), [
+                'brand' => [
+                    'site_name' => '',
+                    'logo' => UploadedFile::fake()->create('dokumen.pdf', 20, 'application/pdf'),
+                ],
+                'hero' => [
+                    'title' => '',
+                    'sentence' => '',
+                    'image_alt' => '',
+                    'image_credit_url' => 'bukan-url',
+                    'image' => UploadedFile::fake()->create('dokumen.pdf', 20, 'application/pdf'),
+                ],
+                'about' => [
+                    'title' => '',
+                    'body' => '',
+                    'image_alt' => '',
+                    'image_credit_url' => 'bukan-url',
+                ],
+                'contact' => [
+                    'email' => 'bukan-email',
+                    'whatsapp' => '',
+                    'maps_url' => 'bukan-url',
+                ],
+                'theme' => [
+                    'paper' => 'merah',
+                    'frame' => '#12345',
+                ],
+            ])
+            ->assertRedirect(route('admin.content.edit'))
+            ->assertSessionHasErrors([
+                'brand.site_name',
+                'brand.logo',
+                'hero.title',
+                'hero.sentence',
+                'hero.image_alt',
+                'hero.image_credit_url',
+                'hero.image',
+                'vision.title',
+                'vision.body',
+                'about.title',
+                'about.body',
+                'about.image_alt',
+                'about.image_credit_url',
+                'contact.email',
+                'contact.whatsapp',
+                'contact.maps_url',
+                'theme.paper',
+                'theme.frame',
+            ]);
+
+        $this->assertDatabaseCount('settings', 0);
+    }
+
+    public function test_admin_can_save_theme_palette_and_public_pages_inject_it(): void
+    {
+        $this->actingAs($this->admin)
+            ->put(route('admin.content.update'), $this->payload([
+                'theme' => [
+                    'paper' => '#0B1020',
+                    'accent' => '#FF5500',
+                    'frame' => '#00AA88',
+                ],
+            ]))
+            ->assertRedirect(route('admin.content.edit'))
+            ->assertSessionHas('success');
+
+        $theme = SiteSettings::all()['theme'];
+
+        $this->assertSame('#0b1020', $theme['paper']);
+        $this->assertSame('#ff5500', $theme['accent']);
+        $this->assertSame('#00aa88', $theme['frame']);
+        $this->assertSame(SiteSettings::themeDefaults()['paper_2'], $theme['paper_2']);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('id="site-theme"', false)
+            ->assertSee('--color-paper: #0b1020;', false)
+            ->assertSee('--color-accent: #ff5500;', false)
+            ->assertSee('--color-frame: #00aa88;', false)
+            ->assertSee('<meta name="theme-color" content="#0b1020">', false);
+
+        auth()->logout();
+        $this->app['auth']->forgetGuards();
+
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee('--color-paper: #0b1020;', false)
+            ->assertSee('--color-frame: #00aa88;', false);
+
+        $this->actingAs($this->admin)
+            ->put(route('admin.content.update'), $this->payload())
+            ->assertRedirect(route('admin.content.edit'));
+
+        $preserved = SiteSettings::all()['theme'];
+
+        $this->assertSame('#0b1020', $preserved['paper']);
+        $this->assertSame('#ff5500', $preserved['accent']);
+        $this->assertSame('#00aa88', $preserved['frame']);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.content.edit'))
+            ->assertOk()
+            ->assertSee('Warna situs')
+            ->assertSee('name="theme[paper]"', false)
+            ->assertSee('value="#0b1020"', false)
+            ->assertDontSee('id="site-theme"', false);
+    }
+
+    public function test_admin_can_save_appearance_light_palette_and_hero_background(): void
+    {
+        $this->actingAs($this->admin)
+            ->put(route('admin.content.update'), $this->payload([
+                'hero' => [
+                    'background' => $this->seedUpload('hero-bg.jpg'),
+                ],
+                'appearance' => [
+                    'default_mode' => 'light',
+                    'font' => 'gabarito',
+                    'pattern' => '1',
+                ],
+                'theme_light' => [
+                    'paper' => '#FDF6EC',
+                    'accent' => '#AA4411',
+                    'frame' => '#2266AA',
+                ],
+            ]))
+            ->assertRedirect(route('admin.content.edit'))
+            ->assertSessionHas('success');
+
+        $content = SiteSettings::all();
+        $backgroundUrl = $content['hero']['background_url'];
+        $this->trackUpload($backgroundUrl);
+        $backgroundPath = public_path(ltrim((string) $backgroundUrl, '/'));
+
+        $this->assertStringStartsWith('/uploads/hero-bg/', (string) $backgroundUrl);
+        $this->assertFileExists($backgroundPath);
+        $this->assertFileExists(public_path('images/pattern-topography.svg'));
+        $this->assertSame('light', $content['appearance']['default_mode']);
+        $this->assertSame('gabarito', $content['appearance']['font']);
+        $this->assertTrue($content['appearance']['pattern']);
+        $this->assertSame('#fdf6ec', $content['theme_light']['paper']);
+        $this->assertSame('#aa4411', $content['theme_light']['accent']);
+        $this->assertSame('#2266aa', $content['theme_light']['frame']);
+        $this->assertSame(SiteSettings::themeLightDefaults()['card'], $content['theme_light']['card']);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('data-theme="light"', false)
+            ->assertSee('data-default-theme="light"', false)
+            ->assertSee('data-pattern="on"', false)
+            ->assertSee('gelombang-theme', false)
+            ->assertSee('data-theme-toggle', false)
+            ->assertSee('rv-hero--backdrop', false)
+            ->assertSee('class="rv-hero__backdrop"', false)
+            ->assertSee($backgroundUrl, false)
+            ->assertSee('--color-paper: #fdf6ec;', false)
+            ->assertSee('--color-accent: #aa4411;', false)
+            ->assertSee('--color-frame: #2266aa;', false)
+            ->assertSee('--font-display: "Gabarito", "Manrope", ui-sans-serif, sans-serif;', false)
+            ->assertSee('--display-weight: 800;', false)
+            ->assertSee('--pattern-opacity: 0.20;', false)
+            ->assertSee('<meta name="theme-color" content="#fdf6ec">', false);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.content.edit'))
+            ->assertOk()
+            ->assertSee('Tampilan situs')
+            ->assertSee('Warna situs mode cerah')
+            ->assertSee('name="appearance[default_mode]"', false)
+            ->assertSee('name="appearance[font]"', false)
+            ->assertSee('name="appearance[pattern]"', false)
+            ->assertSee('name="hero[background]"', false)
+            ->assertSee('name="theme_light[paper]"', false)
+            ->assertSee('value="#fdf6ec"', false)
+            ->assertDontSee('id="site-theme"', false);
+
+        auth()->logout();
+        $this->app['auth']->forgetGuards();
+
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee('data-theme="light"', false)
+            ->assertSee('auth-theme-toggle', false)
+            ->assertSee('--color-paper: #fdf6ec;', false)
+            ->assertSee('--font-display: "Gabarito", "Manrope", ui-sans-serif, sans-serif;', false)
+            ->assertSee('<meta name="theme-color" content="#fdf6ec">', false);
+
+        $this->actingAs($this->admin)
+            ->put(route('admin.content.update'), $this->payload([
+                'hero' => ['remove_background' => '1'],
+                'appearance' => [
+                    'default_mode' => 'dark',
+                    'font' => 'system',
+                ],
+            ]))
+            ->assertRedirect(route('admin.content.edit'));
+
+        $updated = SiteSettings::all();
+
+        $this->assertNull($updated['hero']['background_url']);
+        $this->assertFileDoesNotExist($backgroundPath);
+        $this->assertSame('dark', $updated['appearance']['default_mode']);
+        $this->assertSame('system', $updated['appearance']['font']);
+        $this->assertFalse($updated['appearance']['pattern']);
+        $this->assertSame('#fdf6ec', $updated['theme_light']['paper']);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('data-theme="dark"', false)
+            ->assertSee('data-pattern="off"', false)
+            ->assertDontSee('rv-hero--backdrop', false)
+            ->assertSee('ui-sans-serif, system-ui', false)
+            ->assertSee('<meta name="theme-color" content="#111116">', false);
+    }
+
+    public function test_appearance_and_hero_background_validation_rejects_bad_input(): void
+    {
+        $this->actingAs($this->admin)
+            ->from(route('admin.content.edit'))
+            ->put(route('admin.content.update'), $this->payload([
+                'hero' => [
+                    'background' => UploadedFile::fake()->create('latar.pdf', 200, 'application/pdf'),
+                ],
+                'appearance' => [
+                    'default_mode' => 'senja',
+                    'font' => 'comic-sans',
+                ],
+                'theme_light' => [
+                    'paper' => 'krem',
+                    'accent' => '#12345',
+                ],
+            ]))
+            ->assertRedirect(route('admin.content.edit'))
+            ->assertSessionHasErrors([
+                'hero.background',
+                'appearance.default_mode',
+                'appearance.font',
+                'theme_light.paper',
+                'theme_light.accent',
+            ]);
+
+        $this->assertDatabaseCount('settings', 0);
+    }
+}
