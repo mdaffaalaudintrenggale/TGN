@@ -21,6 +21,7 @@ use App\Http\Controllers\RegistrationController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/rute-beranda.gpx', [GpxController::class, 'home'])->name('home.gpx');
 
 Route::get('/event', [EventController::class, 'index'])->name('events.index');
 Route::get('/event/{slug}', [EventController::class, 'show'])->name('events.show');

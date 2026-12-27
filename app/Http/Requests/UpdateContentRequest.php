@@ -3,7 +3,9 @@
 namespace App\Http\Requests;
 
 use App\Support\SiteSettings;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\Rule;
 
 class UpdateContentRequest extends FormRequest
@@ -68,6 +70,32 @@ class UpdateContentRequest extends FormRequest
             'values_body' => ['nullable', 'array'],
             'values_body.*' => ['nullable', 'string', 'max:240'],
 
+            'home_gpx' => ['nullable', 'array'],
+            'home_gpx.eyebrow' => ['sometimes', 'required', 'string', 'max:40'],
+            'home_gpx.title' => ['sometimes', 'required', 'string', 'max:100'],
+            'home_gpx.body' => ['sometimes', 'required', 'string', 'max:300'],
+            'home_gpx.download_label' => ['sometimes', 'required', 'string', 'max:60'],
+            'home_gpx.maps_label' => ['sometimes', 'required', 'string', 'max:60'],
+            'home_gpx.maps_url' => ['nullable', 'url', 'max:255'],
+            'home_gpx.gpx' => [
+                'nullable',
+                'file',
+                'max:5120',
+                'extensions:gpx',
+                function (string $attribute, mixed $value, Closure $fail): void {
+                    if (! $value instanceof UploadedFile) {
+                        return;
+                    }
+
+                    $contents = @file_get_contents($value->getRealPath());
+
+                    if ($contents === false || stripos($contents, '<gpx') === false) {
+                        $fail('Berkas GPX beranda tidak valid. Pastikan isinya rute dengan elemen <gpx>.');
+                    }
+                },
+            ],
+            'home_gpx.remove_gpx' => ['nullable', 'boolean'],
+
             'schedule_day' => ['nullable', 'array'],
             'schedule_day.*' => ['nullable', 'string', 'max:20'],
             'schedule_time' => ['nullable', 'array'],
@@ -114,6 +142,10 @@ class UpdateContentRequest extends FormRequest
             'about.image_alt.required' => 'Teks alternatif foto tentang wajib diisi.',
             'hero.background.image' => 'Latar belakang hero harus berupa gambar JPG, PNG, atau WebP.',
             'hero.background.mimes' => 'Latar belakang hero harus berupa gambar JPG, PNG, atau WebP.',
+            'home_gpx.gpx.file' => 'Berkas rute GPX beranda tidak bisa diunggah.',
+            'home_gpx.gpx.extensions' => 'Berkas rute beranda harus berekstensi .gpx.',
+            'home_gpx.gpx.max' => 'Ukuran berkas GPX beranda maksimal 5 MB.',
+            'home_gpx.maps_url.url' => 'Tautan Google Maps harus diawali http:// atau https://.',
             'appearance.default_mode.in' => 'Mode bawaan situs harus gelap atau cerah.',
             'appearance.font.in' => 'Pilihan font situs tidak dikenal.',
             'contact.whatsapp.required' => 'Nomor WhatsApp wajib diisi.',

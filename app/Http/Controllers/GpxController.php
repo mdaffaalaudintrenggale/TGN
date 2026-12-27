@@ -5,12 +5,28 @@ namespace App\Http\Controllers;
 use App\Models\Event;
 use App\Models\Registration;
 use App\Support\GpxStorage;
+use App\Support\SiteSettings;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 class GpxController extends Controller
 {
     public function __construct(private readonly GpxStorage $gpxStorage) {}
+
+    public function home(): Response
+    {
+        $gpx = SiteSettings::all()['home_gpx'] ?? null;
+
+        if (! is_array($gpx) || blank($gpx['gpx_disk'] ?? null) || blank($gpx['gpx_path'] ?? null)) {
+            abort(404, 'Rute GPX beranda belum tersedia.');
+        }
+
+        return $this->gpxStorage->download(
+            (string) $gpx['gpx_disk'],
+            (string) $gpx['gpx_path'],
+            isset($gpx['gpx_name']) ? (string) $gpx['gpx_name'] : null,
+        );
+    }
 
     public function download(Request $request, string $slug): Response
     {

@@ -1366,6 +1366,76 @@ a.rv-ticket__title:hover {
     backdrop-filter: blur(10px);
 }
 
+/* Home: GPX route download */
+.rv-route__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    gap: var(--space-2xl);
+    align-items: center;
+}
+
+.rv-route__copy {
+    display: grid;
+    gap: 20px;
+    justify-items: start;
+    min-width: 0;
+}
+
+.rv-route__copy h2 {
+    max-width: 16ch;
+    font-size: var(--text-section);
+    line-height: 0.99;
+    letter-spacing: -0.04em;
+}
+
+.rv-route__copy > p {
+    max-width: 56ch;
+    color: var(--color-muted);
+    font-size: var(--text-base);
+    line-height: 1.7;
+}
+
+.rv-route__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+}
+
+.rv-route__file {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+}
+
+.rv-route__file strong {
+    color: var(--color-ink);
+    font-weight: var(--weight-bold);
+}
+
+.rv-route__card {
+    display: grid;
+    gap: var(--space-md);
+    min-width: 0;
+    padding: clamp(var(--space-lg), 3vw, 28px);
+    border: var(--rule-hair) solid var(--color-rule);
+    border-radius: var(--radius-card);
+    background: var(--color-paper-2);
+}
+
+.rv-route__card .gpx-preview {
+    gap: var(--space-sm);
+}
+
+.rv-route__card .gpx-preview svg {
+    padding: clamp(var(--space-sm), 2.4vw, var(--space-lg));
+    background: var(--color-paper);
+}
+
+.rv-route__empty {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+}
+
 /* Home: bento gallery */
 .rv-bento {
     display: grid;
@@ -3767,6 +3837,7 @@ details:not([open]) > :not(summary) {
     }
 
     .rv-about__grid,
+    .rv-route__grid,
     .rv-faq__grid,
     .rv-contact__grid,
     .rv-about-lead,

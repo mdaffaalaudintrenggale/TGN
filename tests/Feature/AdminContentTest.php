@@ -7,6 +7,7 @@ use App\Support\FileCleanup;
 use App\Support\SiteSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class AdminContentTest extends TestCase
@@ -87,6 +88,14 @@ class AdminContentTest extends TestCase
             ],
             'values_title' => ['Semua pace diterima', 'Rute aman', ''],
             'values_body' => ['Pemandu menyesuaikan ritme.', 'Pos air tersedia di tiap 3 km.', ''],
+            'home_gpx' => [
+                'eyebrow' => 'Rute mingguan',
+                'title' => 'Ikuti rute lari kami',
+                'body' => 'Unduh rute GPX lalu buka titik kumpul di Google Maps.',
+                'download_label' => 'Unduh GPX',
+                'maps_label' => 'Lihat peta',
+                'maps_url' => 'https://maps.google.com/?q=Gedung+Sate+Bandung',
+            ],
             'schedule_day' => ['Senin', 'Rabu', ''],
             'schedule_time' => ['05.30', '16.00', ''],
             'schedule_place' => ['Gedung Sate', 'Taman Film', ''],
@@ -169,6 +178,13 @@ class AdminContentTest extends TestCase
             ['title' => 'Semua pace diterima', 'body' => 'Pemandu menyesuaikan ritme.'],
             ['title' => 'Rute aman', 'body' => 'Pos air tersedia di tiap 3 km.'],
         ], $content['about']['values']);
+        $this->assertSame('Rute mingguan', $content['home_gpx']['eyebrow']);
+        $this->assertSame('Ikuti rute lari kami', $content['home_gpx']['title']);
+        $this->assertSame('Unduh rute GPX lalu buka titik kumpul di Google Maps.', $content['home_gpx']['body']);
+        $this->assertSame('Unduh GPX', $content['home_gpx']['download_label']);
+        $this->assertSame('Lihat peta', $content['home_gpx']['maps_label']);
+        $this->assertSame('https://maps.google.com/?q=Gedung+Sate+Bandung', $content['home_gpx']['maps_url']);
+        $this->assertNull($content['home_gpx']['gpx_path']);
         $this->assertSame([
             ['day' => 'Senin', 'time' => '05.30', 'place' => 'Gedung Sate', 'type' => 'Easy run 5K'],
             ['day' => 'Rabu', 'time' => '16.00', 'place' => 'Taman Film', 'type' => 'Interval 6x400m'],
@@ -559,6 +575,156 @@ class AdminContentTest extends TestCase
             ->assertDontSee('rv-hero--backdrop', false)
             ->assertSee('ui-sans-serif, system-ui', false)
             ->assertSee('<meta name="theme-color" content="#111116">', false);
+    }
+
+    public function test_admin_can_upload_edit_replace_and_remove_homepage_gpx(): void
+    {
+        Storage::fake('local');
+
+        $firstXml = '<?xml version="1.0" encoding="UTF-8"?><gpx xmlns="http://www.topografix.com/GPX/1/1" version="1.1" creator="Gelombang Run"><trk><name>Rute Beranda Pertama</name><trkseg><trkpt lat="-6.9000" lon="107.6000"><ele>700</ele></trkpt><trkpt lat="-6.9050" lon="107.6050"><ele>720</ele></trkpt><trkpt lat="-6.9100" lon="107.6100"><ele>710</ele></trkpt></trkseg></trk></gpx>';
+        $secondXml = '<?xml version="1.0" encoding="UTF-8"?><gpx xmlns="http://www.topografix.com/GPX/1/1" version="1.1" creator="Gelombang Run"><trk><name>Rute Beranda Kedua</name><trkseg><trkpt lat="-6.9200" lon="107.6200"><ele>710</ele></trkpt><trkpt lat="-6.9250" lon="107.6250"><ele>730</ele></trkpt></trkseg></trk></gpx>';
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.content.edit'))
+            ->assertOk()
+            ->assertSee('Rute GPX beranda')
+            ->assertSee('Unggah berkas GPX');
+
+        $this->actingAs($this->admin)
+            ->put(route('admin.content.update'), $this->payload([
+                'home_gpx' => [
+                    'title' => 'Ikuti rute lari minggu ini',
+                    'gpx' => UploadedFile::fake()->createWithContent('rute-beranda.gpx', $firstXml),
+                ],
+            ]))
+            ->assertRedirect(route('admin.content.edit'))
+            ->assertSessionHas('success');
+
+        $content = SiteSettings::all()['home_gpx'];
+        $firstPath = (string) $content['gpx_path'];
+
+        $this->assertSame('Ikuti rute lari minggu ini', $content['title']);
+        $this->assertSame('local', $content['gpx_disk']);
+        $this->assertStringStartsWith('gpx/', $firstPath);
+        $this->assertSame('rute-beranda.gpx', $content['gpx_name']);
+        $this->assertSame(strlen($firstXml), $content['gpx_size']);
+        $this->assertSame(3, $content['gpx_preview']['point_count']);
+        $this->assertCount(3, $content['gpx_preview']['points']);
+        Storage::disk('local')->assertExists($firstPath);
+
+        auth()->logout();
+        $this->app['auth']->forgetGuards();
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('id="rute-gpx"', false)
+            ->assertSee('Ikuti rute lari minggu ini')
+            ->assertSee('Unduh rute GPX lalu buka titik kumpul di Google Maps.')
+            ->assertSee('Unduh GPX')
+            ->assertSee('Lihat peta')
+            ->assertSee(route('home.gpx'), false)
+            ->assertSee('https://maps.google.com/?q=Gedung+Sate+Bandung', false)
+            ->assertSee('<polyline points="', false)
+            ->assertSee('<strong>3</strong> titik rute', false);
+
+        $this->get(route('home.gpx'))
+            ->assertOk()
+            ->assertDownload('rute-beranda.gpx');
+
+        $this->assertSame($firstXml, Storage::disk('local')->get($firstPath));
+
+        $this->actingAs($this->admin)
+            ->put(route('admin.content.update'), $this->payload([
+                'home_gpx' => [
+                    'title' => 'Rute terbaru',
+                    'gpx' => UploadedFile::fake()->createWithContent('rute-baru.gpx', $secondXml),
+                ],
+            ]))
+            ->assertRedirect(route('admin.content.edit'));
+
+        $replaced = SiteSettings::all()['home_gpx'];
+        $secondPath = (string) $replaced['gpx_path'];
+
+        $this->assertNotSame($firstPath, $secondPath);
+        $this->assertSame('Rute terbaru', $replaced['title']);
+        $this->assertSame('rute-baru.gpx', $replaced['gpx_name']);
+        $this->assertSame(2, $replaced['gpx_preview']['point_count']);
+        Storage::disk('local')->assertExists($firstPath);
+        Storage::disk('local')->assertExists($secondPath);
+
+        $this->travel(FileCleanup::RETENTION_DAYS + 1)->days();
+        $this->artisan('uploads:purge')->assertSuccessful();
+
+        Storage::disk('local')->assertMissing($firstPath);
+        Storage::disk('local')->assertExists($secondPath);
+
+        $this->get(route('home.gpx'))
+            ->assertOk()
+            ->assertDownload('rute-baru.gpx');
+
+        $this->assertSame($secondXml, Storage::disk('local')->get($secondPath));
+
+        $this->actingAs($this->admin)
+            ->put(route('admin.content.update'), $this->payload([
+                'home_gpx' => ['remove_gpx' => '1'],
+            ]))
+            ->assertRedirect(route('admin.content.edit'));
+
+        $removed = SiteSettings::all()['home_gpx'];
+
+        $this->assertNull($removed['gpx_disk']);
+        $this->assertNull($removed['gpx_path']);
+        $this->assertNull($removed['gpx_name']);
+        $this->assertNull($removed['gpx_size']);
+        $this->assertNull($removed['gpx_preview']);
+        $this->assertSame('Rute mingguan', $removed['eyebrow']);
+
+        auth()->logout();
+        $this->app['auth']->forgetGuards();
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertDontSee('id="rute-gpx"', false);
+
+        $this->get(route('home.gpx'))->assertNotFound();
+    }
+
+    public function test_homepage_gpx_upload_rejects_invalid_files(): void
+    {
+        $this->actingAs($this->admin)
+            ->from(route('admin.content.edit'))
+            ->put(route('admin.content.update'), $this->payload([
+                'home_gpx' => [
+                    'gpx' => UploadedFile::fake()->createWithContent('rute.pdf', '<gpx></gpx>'),
+                ],
+            ]))
+            ->assertRedirect(route('admin.content.edit'))
+            ->assertSessionHasErrors(['home_gpx.gpx']);
+
+        $this->actingAs($this->admin)
+            ->from(route('admin.content.edit'))
+            ->put(route('admin.content.update'), $this->payload([
+                'home_gpx' => [
+                    'gpx' => UploadedFile::fake()->createWithContent('rute.gpx', 'bukan berkas gpx'),
+                ],
+            ]))
+            ->assertRedirect(route('admin.content.edit'))
+            ->assertSessionHasErrors(['home_gpx.gpx']);
+
+        $this->assertDatabaseCount('settings', 0);
+    }
+
+    public function test_saving_site_content_keeps_custom_page_copy(): void
+    {
+        $copy = SiteSettings::copyDefaults();
+        $copy['home']['hero_cta_primary'] = 'Gabung sekarang';
+        SiteSettings::save(['copy' => $copy]);
+
+        $this->actingAs($this->admin)
+            ->put(route('admin.content.update'), $this->payload())
+            ->assertRedirect(route('admin.content.edit'));
+
+        $this->assertSame('Gabung sekarang', SiteSettings::all()['copy']['home']['hero_cta_primary']);
     }
 
     public function test_appearance_and_hero_background_validation_rejects_bad_input(): void

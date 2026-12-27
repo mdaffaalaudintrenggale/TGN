@@ -41,7 +41,7 @@
     <div class="admin-page-head">
         <div>
             <h1>Konten situs</h1>
-            <p>Ubah nama brand, logo, teks hero, visi dan misi, cerita komunitas, jadwal mingguan, FAQ, dan kontak. Perubahan langsung tampil di situs publik.</p>
+            <p>Ubah nama brand, logo, teks hero, rute GPX beranda, visi dan misi, cerita komunitas, jadwal mingguan, FAQ, dan kontak. Perubahan langsung tampil di situs publik.</p>
         </div>
         <div class="admin-page-head__actions">
             <a class="btn btn--outline" href="{{ route('home') }}" target="_blank" rel="noopener">Lihat situs publik</a>
@@ -187,6 +187,95 @@
                                 <label class="check">
                                     <input type="checkbox" name="hero[remove_background]" value="1" @checked($hasOld && old('hero.remove_background'))>
                                     <span>Hapus gambar latar belakang pembuka</span>
+                                </label>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        @php
+            $homeGpx = $content['home_gpx'] ?? [];
+            $hasHomeGpx = filled($homeGpx['gpx_disk'] ?? null) && filled($homeGpx['gpx_path'] ?? null);
+        @endphp
+
+        <section class="panel tile" id="rute-gpx">
+            <div class="panel__head">
+                <div>
+                    <h2>Rute GPX beranda</h2>
+                    <p class="panel__meta">Bagian ini tampil di beranda setelah cerita komunitas bila ada berkas GPX. Sisi kiri berisi kalimat dan tombol unduh GPX serta Google Maps, sisi kanan menampilkan pratinjau rute dari berkas GPX tersebut.</p>
+                </div>
+                <span class="panel__meta">{{ $hasHomeGpx ? 'Berkas sudah ada' : 'Opsional' }}</span>
+            </div>
+
+            <div class="form-grid">
+                <div class="field">
+                    <label for="home_gpx_eyebrow">Label kecil</label>
+                    <input id="home_gpx_eyebrow" name="home_gpx[eyebrow]" type="text" value="{{ old('home_gpx.eyebrow', $homeGpx['eyebrow'] ?? '') }}" required maxlength="40" @error('home_gpx.eyebrow') aria-invalid="true" aria-describedby="home_gpx_eyebrow_error" @enderror>
+                    @error('home_gpx.eyebrow')<p class="field-error" id="home_gpx_eyebrow_error">{{ $message }}</p>@enderror
+                </div>
+
+                <div class="field">
+                    <label for="home_gpx_title">Judul bagian</label>
+                    <input id="home_gpx_title" name="home_gpx[title]" type="text" value="{{ old('home_gpx.title', $homeGpx['title'] ?? '') }}" required maxlength="100" @error('home_gpx.title') aria-invalid="true" aria-describedby="home_gpx_title_error" @enderror>
+                    @error('home_gpx.title')<p class="field-error" id="home_gpx_title_error">{{ $message }}</p>@enderror
+                </div>
+
+                <div class="field field--wide">
+                    <label for="home_gpx_body">Kalimat ajakan</label>
+                    <textarea id="home_gpx_body" name="home_gpx[body]" rows="2" required maxlength="300" @error('home_gpx.body') aria-invalid="true" aria-describedby="home_gpx_body_error" @enderror>{{ old('home_gpx.body', $homeGpx['body'] ?? '') }}</textarea>
+                    @error('home_gpx.body')<p class="field-error" id="home_gpx_body_error">{{ $message }}</p>@enderror
+                </div>
+
+                <div class="field">
+                    <label for="home_gpx_download_label">Teks tombol unduh GPX</label>
+                    <input id="home_gpx_download_label" name="home_gpx[download_label]" type="text" value="{{ old('home_gpx.download_label', $homeGpx['download_label'] ?? '') }}" required maxlength="60" @error('home_gpx.download_label') aria-invalid="true" aria-describedby="home_gpx_download_label_error" @enderror>
+                    @error('home_gpx.download_label')<p class="field-error" id="home_gpx_download_label_error">{{ $message }}</p>@enderror
+                </div>
+
+                <div class="field">
+                    <label for="home_gpx_maps_label">Teks tombol Google Maps</label>
+                    <input id="home_gpx_maps_label" name="home_gpx[maps_label]" type="text" value="{{ old('home_gpx.maps_label', $homeGpx['maps_label'] ?? '') }}" required maxlength="60" @error('home_gpx.maps_label') aria-invalid="true" aria-describedby="home_gpx_maps_label_error" @enderror>
+                    @error('home_gpx.maps_label')<p class="field-error" id="home_gpx_maps_label_error">{{ $message }}</p>@enderror
+                </div>
+
+                <div class="field field--wide">
+                    <label for="home_gpx_maps_url">Tautan Google Maps</label>
+                    <input id="home_gpx_maps_url" name="home_gpx[maps_url]" type="url" value="{{ old('home_gpx.maps_url', $homeGpx['maps_url'] ?? '') }}" maxlength="255" placeholder="https://maps.google.com/?q=..." @error('home_gpx.maps_url') aria-invalid="true" aria-describedby="home_gpx_maps_url_error" @enderror>
+                    <p class="field-hint">Tombol Google Maps hanya tampil bila tautan ini diisi. Gunakan tautan lokasi atau titik kumpul rute.</p>
+                    @error('home_gpx.maps_url')<p class="field-error" id="home_gpx_maps_url_error">{{ $message }}</p>@enderror
+                </div>
+
+                <div class="field field--wide">
+                    <div class="upload-field">
+                        <div class="upload-field__preview upload-field__preview--gpx">
+                            @if ($hasHomeGpx)
+                                <span class="gpx-current">
+                                    <x-icon name="flag" width="22" height="22" />
+                                    <strong>{{ ($homeGpx['gpx_name'] ?? '') ?: 'rute.gpx' }}</strong>
+                                    <small>Berkas GPX beranda</small>
+                                </span>
+                            @else
+                                <span class="gpx-current gpx-current--empty">
+                                    <x-icon name="flag" width="22" height="22" />
+                                    <strong>Belum ada GPX</strong>
+                                    <small>Unggah rute .gpx</small>
+                                </span>
+                            @endif
+                        </div>
+                        <div class="upload-field__body">
+                            <div class="field">
+                                <label for="home_gpx_file">{{ $hasHomeGpx ? 'Ganti berkas GPX' : 'Unggah berkas GPX' }} <span class="optional">(opsional)</span></label>
+                                <input id="home_gpx_file" name="home_gpx[gpx]" type="file" accept=".gpx,application/gpx+xml" @error('home_gpx.gpx') aria-invalid="true" aria-describedby="home_gpx_gpx_error" @enderror>
+                                <p class="field-hint">Satu berkas .gpx berisi rute untuk beranda, maksimal 5 MB. Pratinjau garis rute diambil dari berkas ini. Tombol unduh terbuka untuk semua pengunjung. Berkas baru baru diunggah setelah tombol Simpan diklik; berkas GPX lama dibersihkan otomatis setelah 7 hari.</p>
+                                @error('home_gpx.gpx')<p class="field-error" id="home_gpx_gpx_error">{{ $message }}</p>@enderror
+                            </div>
+
+                            @if ($hasHomeGpx)
+                                <label class="check">
+                                    <input type="checkbox" name="home_gpx[remove_gpx]" value="1" @checked($hasOld && old('home_gpx.remove_gpx'))>
+                                    <span>Hapus rute GPX beranda saat ini dan sembunyikan bagian ini</span>
                                 </label>
                             @endif
                         </div>

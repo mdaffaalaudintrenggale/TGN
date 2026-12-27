@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UpdateContentRequest;
 use App\Support\FileCleanup;
+use App\Support\GpxStorage;
 use App\Support\ImageUploader;
 use App\Support\SiteSettings;
 use Illuminate\Contracts\View\View;
@@ -14,6 +15,7 @@ class ContentController extends Controller
 {
     public function __construct(
         private readonly ImageUploader $imageUploader,
+        private readonly GpxStorage $gpxStorage,
         private readonly FileCleanup $fileCleanup,
     ) {}
 
@@ -29,6 +31,37 @@ class ContentController extends Controller
         $validated = $request->validated();
         $current = SiteSettings::all();
         $defaults = SiteSettings::defaults();
+
+        $homeGpx = array_merge($defaults['home_gpx'], $current['home_gpx'] ?? []);
+        $oldHomeGpxDisk = $homeGpx['gpx_disk'] ?? null;
+        $oldHomeGpxPath = $homeGpx['gpx_path'] ?? null;
+        $homeGpxChanged = false;
+
+        if ($request->boolean('home_gpx.remove_gpx')) {
+            $homeGpx = array_merge($homeGpx, [
+                'gpx_disk' => null,
+                'gpx_path' => null,
+                'gpx_name' => null,
+                'gpx_size' => null,
+                'gpx_preview' => null,
+            ]);
+            $homeGpxChanged = true;
+        }
+
+        if ($request->hasFile('home_gpx.gpx')) {
+            $homeGpx = array_merge($homeGpx, $this->gpxStorage->store($request->file('home_gpx.gpx')));
+            $homeGpxChanged = true;
+        }
+
+        if ($homeGpxChanged) {
+            $this->fileCleanup->scheduleGpx($oldHomeGpxDisk, $oldHomeGpxPath);
+        }
+
+        foreach (['eyebrow', 'title', 'body', 'download_label', 'maps_label', 'maps_url'] as $field) {
+            if (array_key_exists($field, $validated['home_gpx'] ?? [])) {
+                $homeGpx[$field] = trim((string) ($validated['home_gpx'][$field] ?? ''));
+            }
+        }
 
         $logoUrl = $current['brand']['logo_url'] ?? null;
         $oldLogo = $logoUrl;
@@ -197,6 +230,7 @@ class ContentController extends Controller
             ],
             'mission' => $mission,
             'about' => array_merge($about, ['values' => $values]),
+            'home_gpx' => $homeGpx,
             'schedule' => $schedule,
             'faq' => $faq,
             'contact' => [
@@ -209,6 +243,7 @@ class ContentController extends Controller
             ],
             'theme' => $theme,
             'theme_light' => $themeLight,
+            'copy' => $current['copy'] ?? $defaults['copy'],
         ]);
 
         return redirect()

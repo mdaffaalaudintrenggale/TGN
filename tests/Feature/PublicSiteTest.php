@@ -27,6 +27,16 @@ class PublicSiteTest extends TestCase
         $response->assertDontSee($past->title);
     }
 
+    public function test_homepage_hides_gpx_section_until_a_route_is_uploaded(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertDontSee('id="rute-gpx"', false)
+            ->assertDontSee(route('home.gpx'), false);
+
+        $this->get(route('home.gpx'))->assertNotFound();
+    }
+
     public function test_homepage_renders_vision_mission_about_teaser_and_theme_tokens(): void
     {
         $defaults = SiteSettings::defaults();
@@ -75,7 +85,7 @@ class PublicSiteTest extends TestCase
             ->assertOk()
             ->assertSee('class="site-topography" data-topography', false)
             ->assertSee('/js/topography.js?v=2', false)
-            ->assertSee('/css/public.css?v=7', false);
+            ->assertSee('/css/public.css?v=8', false);
 
         $this->get(route('login'))
             ->assertOk()

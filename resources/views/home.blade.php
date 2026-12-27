@@ -185,6 +185,70 @@
         </div>
     </section>
 
+    @php
+        $homeGpx = $site['home_gpx'] ?? [];
+        $hasHomeGpx = filled($homeGpx['gpx_disk'] ?? null) && filled($homeGpx['gpx_path'] ?? null);
+    @endphp
+
+    @if ($hasHomeGpx)
+        <section class="section rv-route" id="rute-gpx">
+            <div class="wrap rv-route__grid">
+                <div class="rv-route__copy">
+                    <h2 class="rv-heading__title">
+                        @if (! empty($homeGpx['eyebrow']))
+                            <span class="rv-heading__eyebrow">{{ $homeGpx['eyebrow'] }}</span>
+                        @endif
+                        {{ $homeGpx['title'] }}
+                    </h2>
+                    <p>{{ $homeGpx['body'] }}</p>
+
+                    <div class="rv-route__actions">
+                        <a class="btn btn--primary btn--lg" href="{{ route('home.gpx') }}">
+                            <x-icon name="download" width="18" height="18" />
+                            {{ $homeGpx['download_label'] }}
+                        </a>
+                        @if (! empty($homeGpx['maps_url']))
+                            <a class="btn btn--outline btn--lg" href="{{ $homeGpx['maps_url'] }}" target="_blank" rel="noopener">
+                                <x-icon name="map-pin" width="18" height="18" />
+                                {{ $homeGpx['maps_label'] }}
+                                <x-icon name="external" width="15" height="15" />
+                            </a>
+                        @endif
+                    </div>
+
+                    <p class="rv-route__file">Berkas GPX: <strong>{{ ($homeGpx['gpx_name'] ?? '') ?: 'rute.gpx' }}</strong></p>
+                </div>
+
+                <div class="rv-route__card">
+                    @php
+                        $homeGpxPreview = is_array($homeGpx['gpx_preview'] ?? null) ? $homeGpx['gpx_preview'] : [];
+                        $homeGpxPoints = collect($homeGpxPreview['points'] ?? [])
+                            ->filter(fn ($point): bool => is_array($point) && count($point) >= 2 && is_numeric($point[0] ?? null) && is_numeric($point[1] ?? null))
+                            ->map(fn ($point): string => number_format((float) $point[0], 1, '.', '').','.number_format((float) $point[1], 1, '.', ''))
+                            ->implode(' ');
+                    @endphp
+
+                    @if ($homeGpxPoints !== '')
+                        <div class="gpx-preview">
+                            <svg viewBox="0 0 320 180" role="img" aria-label="Pratinjau rute GPX {{ $homeGpx['title'] }}" preserveAspectRatio="xMidYMid meet">
+                                <polyline points="{{ $homeGpxPoints }}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                            <div class="gpx-preview__stats">
+                                <span>Jarak <strong>{{ number_format((float) ($homeGpxPreview['distance_km'] ?? 0), 2, ',', '.') }} km</strong></span>
+                                @if (isset($homeGpxPreview['elevation_gain_m']))
+                                    <span>Naik elevasi <strong>{{ number_format((int) $homeGpxPreview['elevation_gain_m'], 0, ',', '.') }} m</strong></span>
+                                @endif
+                                <span><strong>{{ number_format((int) ($homeGpxPreview['point_count'] ?? 0), 0, ',', '.') }}</strong> titik rute</span>
+                            </div>
+                        </div>
+                    @else
+                        <p class="rv-route__empty">Pratinjau rute belum tersedia. Unduh berkas GPX untuk membukanya di aplikasi navigasi.</p>
+                    @endif
+                </div>
+            </div>
+        </section>
+    @endif
+
     @if ($photos->isNotEmpty())
         <section class="section rv-gallery">
             <div class="wrap">
