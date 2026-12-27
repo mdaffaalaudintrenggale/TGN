@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\GalleryPhoto;
+use App\Support\PublicGallery;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
@@ -10,26 +10,24 @@ class GalleryController extends Controller
 {
     public function index(Request $request): View
     {
-        $albums = GalleryPhoto::query()
-            ->selectRaw('album, count(*) as total')
+        $allPhotos = PublicGallery::all();
+
+        $albums = $allPhotos
             ->groupBy('album')
-            ->orderBy('album')
-            ->get();
+            ->map(fn ($photos, string $album): object => (object) [
+                'album' => $album,
+                'total' => $photos->count(),
+            ])
+            ->sortBy(fn (object $album): string => mb_strtolower($album->album))
+            ->values();
 
         $activeAlbum = trim((string) $request->query('album', ''));
-        $activeAlbum = $albums->contains('album', $activeAlbum) ? $activeAlbum : '';
+        $activeAlbum = $albums->contains(fn (object $album): bool => $album->album === $activeAlbum) ? $activeAlbum : '';
 
-        $query = GalleryPhoto::query()
-            ->with('event')
-            ->orderBy('sort_order')
-            ->orderBy('id');
-
-        if ($activeAlbum !== '') {
-            $query->where('album', $activeAlbum);
-        }
-
-        $photos = $query->get();
-        $totalPhotos = GalleryPhoto::query()->count();
+        $totalPhotos = $allPhotos->count();
+        $photos = $activeAlbum !== ''
+            ? $allPhotos->where('album', $activeAlbum)->values()
+            : $allPhotos->values();
 
         return view('gallery.index', compact('albums', 'activeAlbum', 'photos', 'totalPhotos'));
     }

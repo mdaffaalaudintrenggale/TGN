@@ -2,7 +2,11 @@
 
 namespace App\Providers;
 
+use App\Models\Event;
 use App\Models\GalleryPhoto;
+use App\Models\Registration;
+use App\Models\Setting;
+use App\Support\PublicCache;
 use App\Support\SiteSettings;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -22,6 +26,38 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Setting::saved(static function (): void {
+            PublicCache::forgetSite();
+        });
+
+        Setting::deleted(static function (): void {
+            PublicCache::forgetSite();
+        });
+
+        Event::saved(static function (): void {
+            PublicCache::forgetEvents();
+        });
+
+        Event::deleted(static function (): void {
+            PublicCache::forgetEvents();
+        });
+
+        GalleryPhoto::saved(static function (): void {
+            PublicCache::forgetPhotos();
+        });
+
+        GalleryPhoto::deleted(static function (): void {
+            PublicCache::forgetPhotos();
+        });
+
+        Registration::saved(static function (): void {
+            PublicCache::forgetRegistrations();
+        });
+
+        Registration::deleted(static function (): void {
+            PublicCache::forgetRegistrations();
+        });
+
         View::composer([
             'layouts.*',
             'home',
@@ -35,48 +71,10 @@ class AppServiceProvider extends ServiceProvider
             'errors::*',
             'admin.*',
         ], function ($view): void {
-            $site = SiteSettings::all();
+            $shared = SiteSettings::shared();
 
-            $credits = [];
-
-            $photos = GalleryPhoto::query()
-                ->whereNotNull('photographer')
-                ->where('photographer', '!=', '')
-                ->orderBy('sort_order')
-                ->get(['title', 'photographer', 'license', 'credit_url']);
-
-            foreach ($photos as $photo) {
-                $key = mb_strtolower($photo->photographer.'|'.($photo->credit_url ?? ''));
-                $credits[$key] = [
-                    'title' => $photo->title,
-                    'artist' => $photo->photographer,
-                    'license' => $photo->license,
-                    'url' => $photo->credit_url,
-                ];
-            }
-
-            foreach (['hero', 'about'] as $section) {
-                $artist = trim((string) ($site[$section]['image_credit'] ?? ''));
-                $url = trim((string) ($site[$section]['image_credit_url'] ?? ''));
-
-                if ($artist === '') {
-                    continue;
-                }
-
-                $key = mb_strtolower($artist.'|'.$url);
-
-                if (! isset($credits[$key])) {
-                    $credits[$key] = [
-                        'title' => $section === 'hero' ? 'Foto hero' : 'Foto halaman tentang',
-                        'artist' => $artist,
-                        'license' => '',
-                        'url' => $url !== '' ? $url : null,
-                    ];
-                }
-            }
-
-            $view->with('site', $site);
-            $view->with('photoCredits', array_values($credits));
+            $view->with('site', $shared['site']);
+            $view->with('photoCredits', $shared['photoCredits']);
         });
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\GalleryPhoto;
 use App\Models\Setting;
 
 class SiteSettings
@@ -560,9 +561,63 @@ class SiteSettings
      */
     public static function all(): array
     {
-        $saved = Setting::query()->find(self::KEY)?->value ?? [];
+        return PublicCache::remember(PublicCache::KEY_SETTINGS, PublicCache::SITE_TTL, function (): array {
+            $saved = Setting::query()->find(self::KEY)?->value ?? [];
 
-        return self::merge(self::defaults(), is_array($saved) ? $saved : []);
+            return self::merge(self::defaults(), is_array($saved) ? $saved : []);
+        });
+    }
+
+    /**
+     * @return array{site: array<string, mixed>, photoCredits: list<array{title: string, artist: string, license: string, url: string|null}>}
+     */
+    public static function shared(): array
+    {
+        return PublicCache::remember(PublicCache::KEY_SHARED, PublicCache::SITE_TTL, function (): array {
+            $site = self::all();
+            $credits = [];
+
+            $photos = GalleryPhoto::query()
+                ->whereNotNull('photographer')
+                ->where('photographer', '!=', '')
+                ->orderBy('sort_order')
+                ->get(['title', 'photographer', 'license', 'credit_url']);
+
+            foreach ($photos as $photo) {
+                $key = mb_strtolower($photo->photographer.'|'.($photo->credit_url ?? ''));
+                $credits[$key] = [
+                    'title' => $photo->title,
+                    'artist' => $photo->photographer,
+                    'license' => $photo->license,
+                    'url' => $photo->credit_url,
+                ];
+            }
+
+            foreach (['hero', 'about'] as $section) {
+                $artist = trim((string) ($site[$section]['image_credit'] ?? ''));
+                $url = trim((string) ($site[$section]['image_credit_url'] ?? ''));
+
+                if ($artist === '') {
+                    continue;
+                }
+
+                $key = mb_strtolower($artist.'|'.$url);
+
+                if (! isset($credits[$key])) {
+                    $credits[$key] = [
+                        'title' => $section === 'hero' ? 'Foto hero' : 'Foto halaman tentang',
+                        'artist' => $artist,
+                        'license' => '',
+                        'url' => $url !== '' ? $url : null,
+                    ];
+                }
+            }
+
+            return [
+                'site' => $site,
+                'photoCredits' => array_values($credits),
+            ];
+        });
     }
 
     /**

@@ -39,6 +39,11 @@ return [
             'serialize' => false,
         ],
 
+        'public' => [
+            'driver' => env('PUBLIC_CACHE_STORE', 'file'),
+            'path' => storage_path('framework/cache/data'),
+        ],
+
         'database' => [
             'driver' => 'database',
             'connection' => env('DB_CACHE_CONNECTION'),
