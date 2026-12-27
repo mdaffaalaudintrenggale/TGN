@@ -1,5 +1,8 @@
 <?php
 
+use App\Models\Event;
+use App\Models\GalleryPhoto;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
 
 return [
@@ -134,8 +137,15 @@ return [
     | storage. By default, no PHP classes will be unserialized from your
     | cache to prevent gadget chain attacks if your APP_KEY is leaked.
     |
+    | Only the public content cached by App\Support\PublicCache is allowed
+    | to be restored as objects. Keep this list limited to those classes.
+    |
     */
 
-    'serializable_classes' => false,
+    'serializable_classes' => [
+        Collection::class,
+        Event::class,
+        GalleryPhoto::class,
+    ],
 
 ];

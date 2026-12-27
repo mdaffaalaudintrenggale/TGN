@@ -8,7 +8,9 @@ use App\Models\Registration;
 use App\Support\PublicStats;
 use App\Support\SiteSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Tests\TestCase;
 
 class PublicCacheTest extends TestCase
@@ -17,9 +19,13 @@ class PublicCacheTest extends TestCase
 
     public function test_homepage_reuses_cached_data_without_database_queries(): void
     {
-        Event::factory()->create(['title' => 'Lari Pagi Cache']);
+        $event = Event::factory()->create([
+            'title' => 'Lari Pagi Cache',
+            'starts_at' => now()->addDay(),
+            'ends_at' => now()->addDay()->addHours(3),
+        ]);
         GalleryPhoto::factory()->create(['title' => 'Foto Cache']);
-        Registration::factory()->create();
+        Registration::factory()->create(['event_id' => $event->id]);
 
         $this->get(route('home'))
             ->assertOk()
@@ -35,6 +41,51 @@ class PublicCacheTest extends TestCase
             ->assertSee('Foto Cache');
 
         $this->assertSame([], DB::getQueryLog());
+    }
+
+    public function test_cached_models_can_be_restored_from_the_file_store(): void
+    {
+        $path = storage_path('framework/testing/public-cache-'.uniqid('', true));
+        File::ensureDirectoryExists($path);
+
+        config([
+            'cache.stores.public' => [
+                'driver' => 'file',
+                'path' => $path,
+            ],
+        ]);
+
+        Cache::forgetDriver('public');
+
+        try {
+            $event = Event::factory()->create(['title' => 'Lari Pagi Berkas']);
+            GalleryPhoto::factory()->create([
+                'title' => 'Foto Berkas',
+                'event_id' => $event->id,
+            ]);
+
+            $this->get(route('home'))
+                ->assertOk()
+                ->assertSee('Lari Pagi Berkas')
+                ->assertSee('Foto Berkas');
+
+            $this->get(route('home'))
+                ->assertOk()
+                ->assertSee('Lari Pagi Berkas')
+                ->assertSee('Foto Berkas');
+
+            $this->get(route('events.show', $event->slug))
+                ->assertOk()
+                ->assertSee('Lari Pagi Berkas');
+
+            $this->get(route('gallery.index'))
+                ->assertOk()
+                ->assertSee('Foto Berkas');
+        } finally {
+            Cache::store('public')->flush();
+            Cache::forgetDriver('public');
+            File::deleteDirectory($path);
+        }
     }
 
     public function test_public_caches_are_invalidated_when_content_changes(): void
