@@ -7,6 +7,7 @@ use App\Http\Requests\StoreGalleryPhotoRequest;
 use App\Http\Requests\UpdateGalleryPhotoRequest;
 use App\Models\Event;
 use App\Models\GalleryPhoto;
+use App\Support\FileCleanup;
 use App\Support\ImageUploader;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -14,7 +15,10 @@ use Illuminate\Http\Request;
 
 class GalleryController extends Controller
 {
-    public function __construct(private readonly ImageUploader $imageUploader) {}
+    public function __construct(
+        private readonly ImageUploader $imageUploader,
+        private readonly FileCleanup $fileCleanup,
+    ) {}
 
     public function index(Request $request): View
     {
@@ -112,7 +116,7 @@ class GalleryController extends Controller
         $photo->update($payload);
 
         if ($request->hasFile('image')) {
-            $this->imageUploader->delete($oldImage);
+            $this->fileCleanup->scheduleImage($oldImage);
         }
 
         return redirect()
@@ -126,7 +130,7 @@ class GalleryController extends Controller
         $image = $photo->image_url;
 
         $photo->delete();
-        $this->imageUploader->delete($image);
+        $this->fileCleanup->scheduleImage($image);
 
         return redirect()
             ->route('admin.gallery.index')

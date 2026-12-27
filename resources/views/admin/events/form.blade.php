@@ -219,7 +219,7 @@
                     <div class="field">
                         <label for="poster">{{ $isEdit ? 'Ganti poster' : 'Unggah poster' }} <span class="optional">(opsional)</span></label>
                         <input id="poster" name="poster" type="file" accept="image/jpeg,image/png,image/webp" data-image-input @error('poster') aria-invalid="true" aria-describedby="poster_error" @enderror>
-                        <p class="field-hint">Format JPG, PNG, atau WebP, maksimal 5 MB. Rasio lanskap 4:3 paling pas.</p>
+                        <p class="field-hint">Format JPG, PNG, atau WebP, maksimal 5 MB. Rasio lanskap 4:3 paling pas. Berkas baru baru diunggah setelah tombol Simpan diklik; poster lama dibersihkan otomatis setelah 7 hari.</p>
                         @error('poster')<p class="field-error" id="poster_error">{{ $message }}</p>@enderror
                     </div>
 
@@ -259,7 +259,7 @@
                     <div class="field">
                         <label for="gpx">{{ $isEdit && $event->hasGpx() ? 'Ganti berkas GPX' : 'Unggah berkas GPX' }} <span class="optional">(opsional)</span></label>
                         <input id="gpx" name="gpx" type="file" accept=".gpx,application/gpx+xml" @error('gpx') aria-invalid="true" aria-describedby="gpx_error" @enderror>
-                        <p class="field-hint">Satu berkas .gpx berisi rute event, maksimal 5 MB. Garis rute dan statistik jaraknya tampil di halaman publik event; berkasnya hanya bisa diunduh peserta aktif lewat halaman tiket dan panel anggota.</p>
+                        <p class="field-hint">Satu berkas .gpx berisi rute event, maksimal 5 MB. Garis rute dan statistik jaraknya tampil di halaman publik event; berkasnya hanya bisa diunduh peserta aktif lewat halaman tiket dan panel anggota. Berkas baru baru diunggah setelah tombol Simpan diklik; berkas GPX lama dibersihkan otomatis setelah 7 hari.</p>
                         @error('gpx')<p class="field-error" id="gpx_error">{{ $message }}</p>@enderror
                     </div>
 

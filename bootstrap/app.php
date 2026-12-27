@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\EnsureMember;
+use App\Http\Middleware\PurgePendingUploads;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -18,6 +19,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => EnsureAdmin::class,
             'member' => EnsureMember::class,
         ]);
+
+        $middleware->web(append: [PurgePendingUploads::class]);
 
         // Vercel terminates TLS at its edge and forwards X-Forwarded-* headers
         // to the container, so trust them for HTTPS detection and client IPs.

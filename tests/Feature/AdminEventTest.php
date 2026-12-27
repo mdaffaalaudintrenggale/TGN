@@ -6,6 +6,7 @@ use App\Models\Event;
 use App\Models\GalleryPhoto;
 use App\Models\Registration;
 use App\Models\User;
+use App\Support\FileCleanup;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -166,6 +167,11 @@ class AdminEventTest extends TestCase
             $this->assertSame('event-poster-baru', $event->slug);
             $this->assertNull($event->poster_url);
             $this->assertFalse($event->featured);
+            $this->assertFileExists($uploadedPath);
+
+            $this->travel(FileCleanup::RETENTION_DAYS + 1)->days();
+            $this->artisan('uploads:purge')->assertSuccessful();
+
             $this->assertFileDoesNotExist($uploadedPath);
         } finally {
             if ($uploadedPath && is_file($uploadedPath)) {
@@ -186,6 +192,10 @@ class AdminEventTest extends TestCase
             ->assertRedirect(route('admin.event.index'));
 
         $this->assertNull($event->refresh()->poster_url);
+
+        $this->travel(FileCleanup::RETENTION_DAYS + 1)->days();
+        $this->artisan('uploads:purge')->assertSuccessful();
+
         $this->assertFileExists(public_path('images/seed/g23.jpg'));
     }
 

@@ -44,7 +44,7 @@
 
             <div class="danger-zone">
                 <h2>Hapus foto</h2>
-                <p>Foto akan hilang dari galeri publik dan berkas unggahannya ikut dihapus bila bukan aset bawaan.</p>
+                <p>Foto akan hilang dari galeri publik. Berkas unggahannya dibersihkan otomatis setelah 7 hari bila bukan aset bawaan.</p>
                 <form method="POST" action="{{ route('admin.gallery.destroy', $photo) }}" data-confirm="Hapus foto &quot;{{ $photo->title }}&quot; dari galeri? Tindakan ini tidak bisa dibatalkan.">
                     @csrf
                     @method('DELETE')
@@ -93,7 +93,7 @@
                 <div class="field">
                     <label for="image">Ganti berkas foto <span class="optional">(opsional)</span></label>
                     <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" data-image-input data-preview-selector="#photo-current-preview" @error('image') aria-invalid="true" aria-describedby="image_error" @enderror>
-                    <p class="field-hint">Biarkan kosong bila tidak ingin mengganti foto. Maksimal 5 MB.</p>
+                    <p class="field-hint">Biarkan kosong bila tidak ingin mengganti foto. Maksimal 5 MB. Berkas baru baru diunggah setelah tombol Simpan perubahan diklik; berkas lama dibersihkan otomatis setelah 7 hari.</p>
                     @error('image')<p class="field-error" id="image_error">{{ $message }}</p>@enderror
                 </div>
 

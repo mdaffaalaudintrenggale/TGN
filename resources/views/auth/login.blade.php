@@ -27,7 +27,7 @@
 
         <div class="field">
             <label for="email">Email</label>
-            <input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="username" required autofocus placeholder="admin@gelombangrun.id" @error('email') aria-invalid="true" aria-describedby="email_error" @enderror>
+            <input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="username" required autofocus placeholder="Email pengelola" @error('email') aria-invalid="true" aria-describedby="email_error" @enderror>
             @error('email')<p class="field-error" id="email_error">{{ $message }}</p>@enderror
         </div>
 
@@ -47,10 +47,6 @@
             <x-icon name="arrow-right" width="18" height="18" />
         </button>
     </form>
-
-    @if (app()->isLocal())
-        <p class="auth-hint">Akun demo lokal: <strong>admin@gelombangrun.id</strong> dengan kata sandi <strong>gelombang123</strong>. Ganti lewat menu Akun setelah masuk.</p>
-    @endif
 
     <p class="auth-switch">{{ $authCopy['admin_switch_prefix'] }} <a href="{{ route('member.login') }}">{{ $authCopy['admin_switch_link'] }}</a></p>
 @endsection

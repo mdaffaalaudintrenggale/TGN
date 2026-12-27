@@ -62,7 +62,7 @@ class GpxStorage
      */
     public function delete(?string $disk, ?string $path): void
     {
-        if (! $disk || ! $path || ! $this->isSafePath($path)) {
+        if (! $disk || ! $path || ! $this->canDelete($disk, $path)) {
             return;
         }
 
@@ -75,6 +75,17 @@ class GpxStorage
         if ($disk === self::DISK_LOCAL) {
             Storage::disk('local')->delete($path);
         }
+    }
+
+    /**
+     * Whether the stored GPX file belongs to a disk this application manages.
+     */
+    public function canDelete(?string $disk, ?string $path): bool
+    {
+        return $disk !== null
+            && $path !== null
+            && in_array($disk, [self::DISK_LOCAL, self::DISK_SUPABASE], true)
+            && $this->isSafePath($path);
     }
 
     /**

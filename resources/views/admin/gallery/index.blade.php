@@ -61,7 +61,7 @@
                 <div class="field">
                     <label for="image">Berkas foto</label>
                     <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" required data-image-input @error('image') aria-invalid="true" aria-describedby="image_error" @enderror>
-                    <p class="field-hint">JPG, PNG, atau WebP, maksimal 5 MB. Rasio asli dipertahankan.</p>
+                    <p class="field-hint">JPG, PNG, atau WebP, maksimal 5 MB. Rasio asli dipertahankan. Foto baru baru diunggah setelah tombol Unggah foto diklik.</p>
                     @error('image')<p class="field-error" id="image_error">{{ $message }}</p>@enderror
                     <div class="upload-inline-preview">
                         <img src="" alt="Pratinjau foto yang dipilih" data-image-preview hidden>

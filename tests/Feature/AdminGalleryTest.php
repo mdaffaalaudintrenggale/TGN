@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Event;
 use App\Models\GalleryPhoto;
 use App\Models\User;
+use App\Support\FileCleanup;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Tests\TestCase;
@@ -46,6 +47,12 @@ class AdminGalleryTest extends TestCase
         if ($url && str_starts_with($url, '/uploads/')) {
             $this->uploadedFiles[] = public_path(ltrim($url, '/'));
         }
+    }
+
+    private function purgeUploadsAfterRetention(): void
+    {
+        $this->travel(FileCleanup::RETENTION_DAYS + 1)->days();
+        $this->artisan('uploads:purge')->assertSuccessful();
     }
 
     /**
@@ -205,11 +212,16 @@ class AdminGalleryTest extends TestCase
 
         $this->assertNotSame($oldImage, $photo->image_url);
         $this->assertStringStartsWith('/uploads/gallery/', $photo->image_url);
+        $this->assertFileExists($oldPath);
+        $this->assertFileExists($newPath);
+
+        $this->purgeUploadsAfterRetention();
+
         $this->assertFileDoesNotExist($oldPath);
         $this->assertFileExists($newPath);
     }
 
-    public function test_deleting_uploaded_photo_removes_database_row_and_file(): void
+    public function test_deleting_uploaded_photo_removes_database_row_and_file_after_retention(): void
     {
         $this->actingAs($this->admin)
             ->post(route('admin.gallery.store'), $this->payload([
@@ -227,6 +239,10 @@ class AdminGalleryTest extends TestCase
             ->assertSessionHas('success');
 
         $this->assertModelMissing($photo);
+        $this->assertFileExists($path);
+
+        $this->purgeUploadsAfterRetention();
+
         $this->assertFileDoesNotExist($path);
     }
 
@@ -239,6 +255,9 @@ class AdminGalleryTest extends TestCase
             ->assertRedirect(route('admin.gallery.index'));
 
         $this->assertModelMissing($photo);
+
+        $this->purgeUploadsAfterRetention();
+
         $this->assertFileExists(public_path('images/seed/g23.jpg'));
     }
 

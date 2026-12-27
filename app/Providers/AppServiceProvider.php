@@ -26,12 +26,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Setting::saved(static function (): void {
-            PublicCache::forgetSite();
+        Setting::saved(static function (Setting $setting): void {
+            if ($setting->key === SiteSettings::KEY) {
+                PublicCache::forgetSite();
+            }
         });
 
-        Setting::deleted(static function (): void {
-            PublicCache::forgetSite();
+        Setting::deleted(static function (Setting $setting): void {
+            if ($setting->key === SiteSettings::KEY) {
+                PublicCache::forgetSite();
+            }
         });
 
         Event::saved(static function (): void {

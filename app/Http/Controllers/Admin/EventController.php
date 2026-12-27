@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreEventRequest;
 use App\Http\Requests\UpdateEventRequest;
 use App\Models\Event;
+use App\Support\FileCleanup;
 use App\Support\GpxStorage;
 use App\Support\ImageUploader;
 use Illuminate\Contracts\View\View;
@@ -18,6 +19,7 @@ class EventController extends Controller
     public function __construct(
         private readonly ImageUploader $imageUploader,
         private readonly GpxStorage $gpxStorage,
+        private readonly FileCleanup $fileCleanup,
     ) {}
 
     public function index(Request $request): View
@@ -136,11 +138,11 @@ class EventController extends Controller
         $event->update($payload);
 
         if ($request->hasFile('poster') || $request->boolean('remove_poster')) {
-            $this->imageUploader->delete($oldPoster);
+            $this->fileCleanup->scheduleImage($oldPoster);
         }
 
         if ($gpxChanged) {
-            $this->gpxStorage->delete($oldGpxDisk, $oldGpxPath);
+            $this->fileCleanup->scheduleGpx($oldGpxDisk, $oldGpxPath);
         }
 
         return redirect()
@@ -156,8 +158,8 @@ class EventController extends Controller
         $gpxPath = $event->gpx_path;
 
         $event->delete();
-        $this->imageUploader->delete($poster);
-        $this->gpxStorage->delete($gpxDisk, $gpxPath);
+        $this->fileCleanup->scheduleImage($poster);
+        $this->fileCleanup->scheduleGpx($gpxDisk, $gpxPath);
 
         return redirect()
             ->route('admin.event.index')

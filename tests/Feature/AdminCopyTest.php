@@ -13,7 +13,7 @@ class AdminCopyTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_copy_editor_renders_all_page_copy_groups_with_defaults(): void
+    public function test_copy_editor_shows_page_selector_and_only_renders_selected_page_fields(): void
     {
         $admin = User::factory()->admin()->create();
 
@@ -21,14 +21,34 @@ class AdminCopyTest extends TestCase
             ->get(route('admin.copy.edit'))
             ->assertOk()
             ->assertSee('Teks halaman')
+            ->assertSee('Pilih halaman')
             ->assertSee('Navigasi, tombol & footer')
             ->assertSee('Beranda')
             ->assertSee('Halaman masuk & 404')
             ->assertSee('Panel anggota')
-            ->assertSee('Rute ini tidak ada di peta kami.')
-            ->assertSee('name="copy[global][nav_home]"', false)
             ->assertSee('name="copy[home][hero_cta_primary]"', false)
-            ->assertSee('name="copy[member][greeting]"', false);
+            ->assertDontSee('name="copy[global][nav_home]"', false)
+            ->assertDontSee('name="copy[member][greeting]"', false)
+            ->assertDontSee('name="copy[auth][not_found_title]"', false);
+
+        $this->actingAs($admin)
+            ->get(route('admin.copy.edit', ['halaman' => 'global']))
+            ->assertOk()
+            ->assertSee('name="copy[global][nav_home]"', false)
+            ->assertSee('Lewati ke konten')
+            ->assertDontSee('name="copy[home][hero_cta_primary]"', false);
+
+        $this->actingAs($admin)
+            ->get(route('admin.copy.edit', ['halaman' => 'member']))
+            ->assertOk()
+            ->assertSee('name="copy[member][greeting]"', false)
+            ->assertDontSee('name="copy[home][hero_cta_primary]"', false);
+
+        $this->actingAs($admin)
+            ->get(route('admin.copy.edit', ['halaman' => 'tidak-ada']))
+            ->assertOk()
+            ->assertSee('name="copy[home][hero_cta_primary]"', false)
+            ->assertDontSee('name="copy[global][nav_home]"', false);
     }
 
     public function test_admin_can_update_copy_and_public_pages_follow_the_new_text(): void
@@ -43,6 +63,7 @@ class AdminCopyTest extends TestCase
 
         $this->actingAs($admin)
             ->put(route('admin.copy.update'), [
+                'halaman' => 'home',
                 'copy' => [
                     'global' => [
                         'nav_home' => 'Awal',
@@ -80,7 +101,7 @@ class AdminCopyTest extends TestCase
                     ],
                 ],
             ])
-            ->assertRedirect(route('admin.copy.edit'))
+            ->assertRedirect(route('admin.copy.edit', ['halaman' => 'home']))
             ->assertSessionHas('success');
 
         $saved = SiteSettings::all();
@@ -140,6 +161,30 @@ class AdminCopyTest extends TestCase
             ->assertNotFound()
             ->assertSee('Hilang uji')
             ->assertSee('<title>Tidak ada uji | Gelombang Uji</title>', false);
+    }
+
+    public function test_updating_one_page_copy_keeps_other_page_fields_unchanged(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->put(route('admin.copy.update'), [
+                'halaman' => 'global',
+                'copy' => [
+                    'global' => [
+                        'nav_home' => 'Awal',
+                    ],
+                ],
+            ])
+            ->assertRedirect(route('admin.copy.edit', ['halaman' => 'global']))
+            ->assertSessionHas('success');
+
+        $saved = SiteSettings::all();
+
+        $this->assertSame('Awal', $saved['copy']['global']['nav_home']);
+        $this->assertSame('Daftar event', $saved['copy']['home']['hero_cta_primary']);
+        $this->assertSame('Masuk pengelola', $saved['copy']['auth']['admin_title']);
+        $this->assertSame('Halo, :name', $saved['copy']['member']['greeting']);
     }
 
     public function test_copy_fields_are_validated_against_their_maximum_length(): void

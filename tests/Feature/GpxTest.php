@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Event;
 use App\Models\Registration;
 use App\Models\User;
+use App\Support\FileCleanup;
 use App\Support\GpxRoute;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
@@ -76,6 +77,12 @@ class GpxTest extends TestCase
         $this->app['auth']->forgetGuards();
     }
 
+    private function purgeUploadsAfterRetention(): void
+    {
+        $this->travel(FileCleanup::RETENTION_DAYS + 1)->days();
+        $this->artisan('uploads:purge')->assertSuccessful();
+    }
+
     public function test_admin_can_upload_gpx_when_creating_an_event(): void
     {
         Storage::fake('local');
@@ -133,6 +140,11 @@ class GpxTest extends TestCase
         $this->assertNotSame($firstPath, $secondPath);
         $this->assertSame('rute-baru.gpx', $event->gpx_name);
         $this->assertSame(strlen('<gpx>baru</gpx>'), $event->gpx_size);
+        Storage::disk('local')->assertExists($firstPath);
+        Storage::disk('local')->assertExists($secondPath);
+
+        $this->purgeUploadsAfterRetention();
+
         Storage::disk('local')->assertMissing($firstPath);
         Storage::disk('local')->assertExists($secondPath);
 
@@ -149,6 +161,10 @@ class GpxTest extends TestCase
         $this->assertNull($event->gpx_name);
         $this->assertNull($event->gpx_size);
         $this->assertFalse($event->hasGpx());
+        Storage::disk('local')->assertExists($secondPath);
+
+        $this->purgeUploadsAfterRetention();
+
         Storage::disk('local')->assertMissing($secondPath);
 
         $this->actingAs($admin)->put(route('admin.event.update', $event), $this->eventPayload([
@@ -165,6 +181,10 @@ class GpxTest extends TestCase
             ->assertRedirect(route('admin.event.index'));
 
         $this->assertModelMissing($event);
+        Storage::disk('local')->assertExists($thirdPath);
+
+        $this->purgeUploadsAfterRetention();
+
         Storage::disk('local')->assertMissing($thirdPath);
     }
 
@@ -332,6 +352,8 @@ class GpxTest extends TestCase
         $this->assertNotSame($oldPath, $newPath);
         $this->assertSame('rute-baru.gpx', $event->gpx_name);
 
+        $this->purgeUploadsAfterRetention();
+
         Http::assertSent(fn (Request $request): bool => $request->method() === 'DELETE'
             && $request->url() === self::BASE_URL.'/storage/v1/object/'.self::BUCKET.'/'.$oldPath
             && $request->hasHeader('apikey', self::JWT_KEY)
@@ -347,6 +369,8 @@ class GpxTest extends TestCase
 
         $this->assertNull($event->gpx_path);
         $this->assertFalse($event->hasGpx());
+
+        $this->purgeUploadsAfterRetention();
 
         Http::assertSent(fn (Request $request): bool => $request->method() === 'DELETE'
             && $request->url() === self::BASE_URL.'/storage/v1/object/'.self::BUCKET.'/'.$newPath);

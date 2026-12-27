@@ -30,7 +30,10 @@ class AdminAuthTest extends TestCase
         $this->get(route('login'))
             ->assertOk()
             ->assertSee('Masuk pengelola')
-            ->assertSee('Gelombang Run');
+            ->assertSee('Gelombang Run')
+            ->assertDontSee('Akun demo')
+            ->assertDontSee('gelombang123')
+            ->assertDontSee('admin@gelombangrun.id');
     }
 
     public function test_admin_can_login_and_see_the_dashboard(): void

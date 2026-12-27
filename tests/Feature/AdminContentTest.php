@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Support\FileCleanup;
 use App\Support\SiteSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -45,6 +46,12 @@ class AdminContentTest extends TestCase
         if ($url && str_starts_with($url, '/uploads/')) {
             $this->uploadedFiles[] = public_path(ltrim($url, '/'));
         }
+    }
+
+    private function purgeUploadsAfterRetention(): void
+    {
+        $this->travel(FileCleanup::RETENTION_DAYS + 1)->days();
+        $this->artisan('uploads:purge')->assertSuccessful();
     }
 
     /**
@@ -234,6 +241,11 @@ class AdminContentTest extends TestCase
         $secondPath = public_path(ltrim((string) $secondLogo, '/'));
 
         $this->assertNotSame($firstLogo, $secondLogo);
+        $this->assertFileExists($firstPath);
+        $this->assertFileExists($secondPath);
+
+        $this->purgeUploadsAfterRetention();
+
         $this->assertFileDoesNotExist($firstPath);
         $this->assertFileExists($secondPath);
 
@@ -244,6 +256,10 @@ class AdminContentTest extends TestCase
             ->assertRedirect(route('admin.content.edit'));
 
         $this->assertNull(SiteSettings::all()['brand']['logo_url']);
+        $this->assertFileExists($secondPath);
+
+        $this->purgeUploadsAfterRetention();
+
         $this->assertFileDoesNotExist($secondPath);
     }
 
@@ -282,6 +298,11 @@ class AdminContentTest extends TestCase
         $this->assertSame('/images/seed/about.jpg', $content['about']['image_url']);
         $this->assertSame(SiteSettings::defaults()['hero']['image_alt'], $content['hero']['image_alt']);
         $this->assertSame(SiteSettings::defaults()['about']['image_credit'], $content['about']['image_credit']);
+        $this->assertFileExists($heroPath);
+        $this->assertFileExists($aboutPath);
+
+        $this->purgeUploadsAfterRetention();
+
         $this->assertFileDoesNotExist($heroPath);
         $this->assertFileDoesNotExist($aboutPath);
         $this->assertFileExists(public_path('images/seed/hero.jpg'));
@@ -521,11 +542,15 @@ class AdminContentTest extends TestCase
         $updated = SiteSettings::all();
 
         $this->assertNull($updated['hero']['background_url']);
-        $this->assertFileDoesNotExist($backgroundPath);
         $this->assertSame('dark', $updated['appearance']['default_mode']);
         $this->assertSame('system', $updated['appearance']['font']);
         $this->assertFalse($updated['appearance']['pattern']);
         $this->assertSame('#fdf6ec', $updated['theme_light']['paper']);
+        $this->assertFileExists($backgroundPath);
+
+        $this->purgeUploadsAfterRetention();
+
+        $this->assertFileDoesNotExist($backgroundPath);
 
         $this->get(route('home'))
             ->assertOk()

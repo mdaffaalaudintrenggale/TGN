@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\GalleryPhoto;
 use App\Models\User;
+use App\Support\FileCleanup;
 use App\Support\ImageUploader;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
@@ -40,6 +41,12 @@ class SupabaseStorageTest extends TestCase
         ]);
 
         Http::preventStrayRequests();
+    }
+
+    private function purgeUploadsAfterRetention(): void
+    {
+        $this->travel(FileCleanup::RETENTION_DAYS + 1)->days();
+        $this->artisan('uploads:purge')->assertSuccessful();
     }
 
     /**
@@ -111,6 +118,11 @@ class SupabaseStorageTest extends TestCase
         $this->assertStringStartsWith(self::PUBLIC_PREFIX.'gallery/', $photo->image_url);
         $this->assertNotSame(self::PUBLIC_PREFIX.'gallery/lama.jpg', $photo->image_url);
 
+        Http::assertNotSent(fn (Request $request): bool => $request->method() === 'DELETE'
+            && $request->url() === self::BASE_URL.'/storage/v1/object/gelombang-run/gallery/lama.jpg');
+
+        $this->purgeUploadsAfterRetention();
+
         Http::assertSent(function (Request $request): bool {
             return $request->method() === 'DELETE'
                 && $request->url() === self::BASE_URL.'/storage/v1/object/gelombang-run/gallery/lama.jpg'
@@ -158,6 +170,10 @@ class SupabaseStorageTest extends TestCase
 
         $this->assertModelMissing($photo);
 
+        Http::assertNotSent(fn (Request $request): bool => $request->method() === 'DELETE');
+
+        $this->purgeUploadsAfterRetention();
+
         Http::assertSent(fn (Request $request): bool => $request->method() === 'DELETE'
             && $request->url() === self::BASE_URL.'/storage/v1/object/gelombang-run/gallery/hapus.jpg');
     }
@@ -173,6 +189,8 @@ class SupabaseStorageTest extends TestCase
 
         $this->actingAs($this->admin)->delete(route('admin.gallery.destroy', $seeded))->assertRedirect();
         $this->actingAs($this->admin)->delete(route('admin.gallery.destroy', $foreign))->assertRedirect();
+
+        $this->purgeUploadsAfterRetention();
 
         $this->assertFileExists(public_path('images/seed/g23.jpg'));
         Http::assertNothingSent();

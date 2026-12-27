@@ -95,7 +95,7 @@
                             <div class="field">
                                 <label for="brand_logo">Logo situs <span class="optional">(opsional)</span></label>
                                 <input id="brand_logo" name="brand[logo]" type="file" accept="image/jpeg,image/png,image/webp" data-image-input @error('brand.logo') aria-invalid="true" aria-describedby="brand_logo_error" @enderror>
-                                <p class="field-hint">Format JPG, PNG, atau WebP, maksimal 2 MB. Logo tampil di header, menu seluler, footer, halaman masuk, dan sidebar panel admin. Bila kosong, situs memakai tanda gelombang bawaan.</p>
+                                <p class="field-hint">Format JPG, PNG, atau WebP, maksimal 2 MB. Logo tampil di header, menu seluler, footer, halaman masuk, dan sidebar panel admin. Bila kosong, situs memakai tanda gelombang bawaan. Berkas baru baru diunggah setelah tombol Simpan diklik; berkas lama dibersihkan otomatis setelah 7 hari.</p>
                                 @error('brand.logo')<p class="field-error" id="brand_logo_error">{{ $message }}</p>@enderror
                             </div>
 

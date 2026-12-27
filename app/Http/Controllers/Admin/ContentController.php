@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UpdateContentRequest;
+use App\Support\FileCleanup;
 use App\Support\ImageUploader;
 use App\Support\SiteSettings;
 use Illuminate\Contracts\View\View;
@@ -11,7 +12,10 @@ use Illuminate\Http\RedirectResponse;
 
 class ContentController extends Controller
 {
-    public function __construct(private readonly ImageUploader $imageUploader) {}
+    public function __construct(
+        private readonly ImageUploader $imageUploader,
+        private readonly FileCleanup $fileCleanup,
+    ) {}
 
     public function edit(): View
     {
@@ -38,7 +42,7 @@ class ContentController extends Controller
         }
 
         if ($oldLogo !== $logoUrl && ($request->hasFile('brand.logo') || $request->boolean('brand.remove_logo'))) {
-            $this->imageUploader->delete($oldLogo);
+            $this->fileCleanup->scheduleImage($oldLogo);
         }
 
         $hero = $this->imageSection(
@@ -61,7 +65,7 @@ class ContentController extends Controller
         }
 
         if ($oldHeroBackground !== $heroBackgroundUrl && ($request->hasFile('hero.background') || $request->boolean('hero.remove_background'))) {
-            $this->imageUploader->delete($oldHeroBackground);
+            $this->fileCleanup->scheduleImage($oldHeroBackground);
         }
 
         $hero['background_url'] = $heroBackgroundUrl;
@@ -238,7 +242,7 @@ class ContentController extends Controller
         }
 
         if ($oldImage !== $imageUrl && ($request->hasFile($key.'.image') || $request->boolean($key.'.remove_image'))) {
-            $this->imageUploader->delete($oldImage);
+            $this->fileCleanup->scheduleImage($oldImage);
         }
 
         $section = [

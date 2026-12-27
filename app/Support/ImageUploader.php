@@ -87,6 +87,32 @@ class ImageUploader
         $this->deleteFromSupabase($url);
     }
 
+    /**
+     * Whether the URL points to a file this application uploaded and may delete.
+     */
+    public function ownsUpload(?string $url): bool
+    {
+        if (! $url) {
+            return false;
+        }
+
+        if (str_starts_with($url, '/uploads/')) {
+            return true;
+        }
+
+        if (! $this->usesSupabase()) {
+            return false;
+        }
+
+        try {
+            $config = $this->supabaseConfig();
+        } catch (RuntimeException) {
+            return false;
+        }
+
+        return $this->supabasePathFromUrl($url, $config) !== null;
+    }
+
     private function usesSupabase(): bool
     {
         return config('uploads.driver') === 'supabase';
