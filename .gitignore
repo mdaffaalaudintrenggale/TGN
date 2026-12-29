@@ -22,6 +22,7 @@
 /public/uploads
 /.tools
 /.vercel
+.wrangler/
 /storage/*.key
 /storage/pail
 /vendor

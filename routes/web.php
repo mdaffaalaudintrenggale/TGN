@@ -28,7 +28,7 @@ Route::get('/event/{slug}', [EventController::class, 'show'])->name('events.show
 Route::get('/event/{slug}/gpx', [GpxController::class, 'download'])->name('events.gpx');
 Route::get('/event/{slug}/daftar', [RegistrationController::class, 'create'])->name('registrations.create');
 Route::post('/event/{slug}/daftar', [RegistrationController::class, 'store'])
-    ->middleware('throttle:10,1')
+    ->middleware('throttle:registrations')
     ->name('registrations.store');
 Route::get('/tiket/{code}', [RegistrationController::class, 'ticket'])->name('registrations.ticket');
 
@@ -37,24 +37,26 @@ Route::get('/tentang', [PageController::class, 'about'])->name('about');
 
 Route::get('/masuk', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/masuk', [AuthController::class, 'login'])
-    ->middleware('throttle:8,1')
+    ->middleware('throttle:admin-login')
     ->name('login.store');
 Route::post('/keluar', [AuthController::class, 'logout'])->name('logout');
 
 Route::prefix('panel')->name('member.')->group(function (): void {
     Route::get('masuk', [MemberAuthController::class, 'showLogin'])->name('login');
     Route::post('masuk', [MemberAuthController::class, 'login'])
-        ->middleware('throttle:8,1')
+        ->middleware('throttle:member-login')
         ->name('login.store');
     Route::get('daftar', [MemberAuthController::class, 'showRegister'])->name('register');
     Route::post('daftar', [MemberAuthController::class, 'register'])
-        ->middleware('throttle:6,1')
+        ->middleware('throttle:member-register')
         ->name('register.store');
     Route::post('keluar', [MemberAuthController::class, 'logout'])->name('logout');
 
     Route::middleware('member')->group(function (): void {
         Route::get('/', [MemberDashboardController::class, 'index'])->name('dashboard');
-        Route::post('tautkan-tiket', [MemberDashboardController::class, 'claimTicket'])->name('tickets.claim');
+        Route::post('tautkan-tiket', [MemberDashboardController::class, 'claimTicket'])
+            ->middleware('throttle:ticket-claim')
+            ->name('tickets.claim');
         Route::get('profil', [MemberProfileController::class, 'edit'])->name('profile.edit');
         Route::put('profil', [MemberProfileController::class, 'update'])->name('profile.update');
     });

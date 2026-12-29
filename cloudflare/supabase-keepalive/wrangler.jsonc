@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tgn",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-27",
+  "observability": {
+    "enabled": true
+  },
+  // Cron Trigger: jalan tiap 6 jam (UTC). Cukup untuk mencegah proyek Supabase
+  // free tier di-pause karena tidak ada aktivitas selama 7 hari.
+  "triggers": {
+    "crons": ["0 */6 * * *"]
+  },
+  "vars": {
+    "SUPABASE_URL": "https://olniugfienzsrlpclbuc.supabase.co"
+  }
+}

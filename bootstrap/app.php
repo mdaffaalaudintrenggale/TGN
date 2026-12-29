@@ -6,6 +6,7 @@ use App\Http\Middleware\PurgePendingUploads;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -30,4 +31,17 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        $exceptions->render(function (ThrottleRequestsException $exception, Request $request) {
+            $retryAfter = max(1, (int) ($exception->getHeaders()['Retry-After'] ?? 60));
+            $message = 'Terlalu banyak percobaan. Silakan coba lagi dalam '.$retryAfter.' detik.';
+
+            if ($request->is('api/*') || $request->expectsJson()) {
+                return response()->json(['message' => $message], 429, $exception->getHeaders());
+            }
+
+            return response()->view('errors.429', [
+                'retryAfter' => $retryAfter,
+            ], 429, $exception->getHeaders());
+        });
     })->create();

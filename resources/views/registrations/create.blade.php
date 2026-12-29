@@ -121,7 +121,7 @@
                             <div class="form-row form-row--three">
                                 <div class="field">
                                     <label for="birth_date">Tanggal lahir <span class="optional">(opsional)</span></label>
-                                    <input id="birth_date" name="birth_date" type="date" value="{{ old('birth_date') }}" max="{{ date('Y-m-d') }}" @error('birth_date') aria-invalid="true" aria-describedby="birth_date_error" @enderror>
+                                    <input id="birth_date" name="birth_date" type="date" value="{{ old('birth_date') }}" max="{{ now()->subDay()->format('Y-m-d') }}" @error('birth_date') aria-invalid="true" aria-describedby="birth_date_error" @enderror>
                                     @error('birth_date')<p class="field-error" id="birth_date_error">{{ $message }}</p>@enderror
                                 </div>
 

@@ -8,6 +8,9 @@ use App\Models\Registration;
 use App\Models\Setting;
 use App\Support\PublicCache;
 use App\Support\SiteSettings;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -26,6 +29,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        $this->configureRateLimiting();
+
         Setting::saved(static function (Setting $setting): void {
             if ($setting->key === SiteSettings::KEY) {
                 PublicCache::forgetSite();
@@ -79,6 +84,26 @@ class AppServiceProvider extends ServiceProvider
 
             $view->with('site', $shared['site']);
             $view->with('photoCredits', $shared['photoCredits']);
+        });
+    }
+
+    /**
+     * Register named rate limiters for public forms and authentication endpoints.
+     */
+    private function configureRateLimiting(): void
+    {
+        RateLimiter::for('registrations', fn (Request $request): Limit => Limit::perMinute(10)->by($request->ip()));
+
+        RateLimiter::for('admin-login', fn (Request $request): Limit => Limit::perMinute(8)->by($request->ip()));
+
+        RateLimiter::for('member-login', fn (Request $request): Limit => Limit::perMinute(8)->by($request->ip()));
+
+        RateLimiter::for('member-register', fn (Request $request): Limit => Limit::perMinute(6)->by($request->ip()));
+
+        RateLimiter::for('ticket-claim', function (Request $request): Limit {
+            $userId = $request->user()?->getAuthIdentifier();
+
+            return Limit::perMinute(10)->by($userId ? 'user:'.$userId : 'ip:'.$request->ip());
         });
     }
 }

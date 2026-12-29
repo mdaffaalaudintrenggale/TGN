@@ -110,7 +110,7 @@ class RegistrationController extends Controller
     {
         $registration = Registration::query()
             ->with('event')
-            ->where('code', strtoupper($code))
+            ->where('code', strtoupper(trim($code)))
             ->firstOrFail();
 
         return view('registrations.ticket', compact('registration'));
