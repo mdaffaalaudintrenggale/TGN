@@ -85,7 +85,7 @@ class PublicSiteTest extends TestCase
             ->assertOk()
             ->assertSee('class="site-topography" data-topography', false)
             ->assertSee('/js/topography.js?v=2', false)
-            ->assertSee('/css/public.css?v=9', false);
+            ->assertSee('/css/public.css?v=10', false);
 
         $this->get(route('login'))
             ->assertOk()
@@ -213,13 +213,16 @@ class PublicSiteTest extends TestCase
             ->assertSee('Rute ini tidak ada di peta kami.');
     }
 
-    public function test_footer_renders_social_links_and_brand_icons(): void
+    public function test_footer_renders_social_links_under_the_brand_and_hides_photo_credits(): void
     {
         $response = $this->get(route('home'))->assertOk();
 
         $response
             ->assertSee('class="rv-footer__cols"', false)
             ->assertSee('class="footer-social"', false)
+            ->assertDontSee('class="credits"', false)
+            ->assertDontSee('Kredit foto')
+            ->assertDontSee('footer-col--social', false)
             ->assertSee('href="https://youtube.com/@gelombangrun"', false)
             ->assertSee('href="https://instagram.com/gelombangrun"', false)
             ->assertSee('href="https://x.com/gelombangrun"', false)
@@ -228,5 +231,16 @@ class PublicSiteTest extends TestCase
             ->assertSee('aria-label="Instagram @gelombangrun"', false)
             ->assertSee('aria-label="X @gelombangrun"', false)
             ->assertSee('aria-label="TikTok @gelombangrun"', false);
+
+        $html = $response->getContent();
+        $brandPosition = strpos($html, 'class="rv-footer__brand"');
+        $socialPosition = strpos($html, 'class="footer-social"');
+        $colsPosition = strpos($html, 'class="rv-footer__cols"');
+
+        $this->assertNotFalse($brandPosition);
+        $this->assertNotFalse($socialPosition);
+        $this->assertNotFalse($colsPosition);
+        $this->assertLessThan($socialPosition, $brandPosition);
+        $this->assertLessThan($colsPosition, $socialPosition);
     }
 }

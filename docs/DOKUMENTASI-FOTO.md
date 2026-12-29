@@ -7,7 +7,7 @@ Kredit fotografer, lisensi, dan tautan sumber disimpan di database:
 - **Galeri** — kolom `photographer`, `license`, `credit_url` pada tabel `gallery_photos`.
 - **Hero & Tentang** — pengaturan `hero.image_credit`, `hero.image_credit_url`, `about.image_credit`, `about.image_credit_url` pada konten situs.
 
-Daftar kredit di footer situs dibangun otomatis dari data tersebut (`AppServiceProvider`), sehingga kredit foto seed otomatis hilang saat foto diganti atau dihapus.
+Daftar kredit foto tidak lagi ditampilkan sebagai blok terpisah di footer situs. Data kredit tetap tersimpan di database sebagai dokumentasi.
 
 ## Daftar Aset Contoh
 

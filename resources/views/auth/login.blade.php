@@ -33,7 +33,10 @@
 
         <div class="field">
             <label for="password">Kata sandi</label>
-            <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="Masukkan kata sandi" @error('password') aria-invalid="true" aria-describedby="password_error" @enderror>
+            <div class="password-field">
+                <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="Masukkan kata sandi" @error('password') aria-invalid="true" aria-describedby="password_error" @enderror>
+                <x-password-toggle target="password" />
+            </div>
             @error('password')<p class="field-error" id="password_error">{{ $message }}</p>@enderror
         </div>
 

@@ -205,7 +205,7 @@ class AdminContentTest extends TestCase
             ->assertSee('Gelombang Run Bandung')
             ->assertSee('Lari pagi, pulang bawa cerita.')
             ->assertSee('Ikut lari santai lalu sarapan bersama di Bandung.')
-            ->assertSee('Fotografer Komunitas')
+            ->assertDontSee('Fotografer Komunitas')
             ->assertSee('Lari jadi kebiasaan yang bikin kangen.')
             ->assertSee('Ruang aman untuk mulai berlari di Bandung.')
             ->assertSee('Buka pintu untuk pemula')

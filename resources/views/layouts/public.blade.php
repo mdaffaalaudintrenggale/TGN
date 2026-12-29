@@ -30,7 +30,7 @@
     <link rel="preload" href="/fonts/manrope-500-latin-7.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/manrope-700-latin-13.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/fonts/fonts.css">
-    <link rel="stylesheet" href="/css/public.css?v=9">
+    <link rel="stylesheet" href="/css/public.css?v=10">
     @include('partials.theme')
     @stack('head')
 </head>
@@ -186,6 +186,18 @@
                         <span>{{ $site['brand']['site_name'] }}</span>
                     </a>
                     <p class="footer-note">{{ $site['brand']['footer_note'] }}</p>
+                    @if ($socialLinks !== [])
+                        <ul class="footer-social" aria-label="{{ $copy['global']['footer_social_heading'] }}">
+                            @foreach ($socialLinks as $social)
+                                <li>
+                                    <a class="footer-social__link" href="{{ $social['href'] }}" target="_blank" rel="noopener noreferrer" aria-label="{{ $social['label'] }} {{ $social['value'] }}" title="{{ $social['label'] }} {{ $social['value'] }}">
+                                        <x-icon :name="$social['icon']" width="19" height="19" />
+                                        <span class="visually-hidden">{{ $social['label'] }} {{ $social['value'] }}</span>
+                                    </a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
                 </div>
 
                 <div class="rv-footer__cols">
@@ -213,50 +225,16 @@
                             <li><a href="{{ route('login') }}">{{ $copy['global']['footer_admin_link'] }}</a></li>
                         </ul>
                     </div>
-
-                    <div class="footer-col footer-col--social">
-                        <p class="footer-heading">{{ $copy['global']['footer_social_heading'] }}</p>
-                        @if ($socialLinks !== [])
-                            <ul class="footer-social" aria-label="{{ $copy['global']['footer_social_heading'] }}">
-                                @foreach ($socialLinks as $social)
-                                    <li>
-                                        <a class="footer-social__link" href="{{ $social['href'] }}" target="_blank" rel="noopener noreferrer" aria-label="{{ $social['label'] }} {{ $social['value'] }}" title="{{ $social['label'] }} {{ $social['value'] }}">
-                                            <x-icon :name="$social['icon']" width="19" height="19" />
-                                            <span class="visually-hidden">{{ $social['label'] }} {{ $social['value'] }}</span>
-                                        </a>
-                                    </li>
-                                @endforeach
-                            </ul>
-                        @endif
-                    </div>
                 </div>
             </div>
 
             <div class="footer-bottom">
                 <p>&copy; {{ date('Y') }} {{ $site['brand']['site_name'] }}. {{ $copy['global']['footer_rights'] }}</p>
-                <details class="credits">
-                    <summary>{{ $copy['global']['footer_credits_label'] }} ({{ count($photoCredits) }})</summary>
-                    <ul class="credits-list">
-                        @forelse ($photoCredits as $credit)
-                            <li>
-                                @if (! empty($credit['url']))
-                                    <a href="{{ $credit['url'] }}" target="_blank" rel="noopener noreferrer">{{ $credit['title'] }}</a>
-                                @else
-                                    <span>{{ $credit['title'] }}</span>
-                                @endif
-                                <span>{{ $copy['global']['footer_credit_prefix'] }} {{ $credit['artist'] }}@if (! empty($credit['license'])), {{ $credit['license'] }}@endif</span>
-                            </li>
-                        @empty
-                            <li>{{ $copy['global']['footer_credits_empty'] }}</li>
-                        @endforelse
-                    </ul>
-                    <p class="credits-note">{{ $copy['global']['footer_credits_note'] }}</p>
-                </details>
             </div>
         </div>
     </footer>
 
-    <script src="/js/site.js?v=7" defer></script>
+    <script src="/js/site.js?v=8" defer></script>
     <script src="/js/topography.js?v=2" defer></script>
     @stack('scripts')
 </body>

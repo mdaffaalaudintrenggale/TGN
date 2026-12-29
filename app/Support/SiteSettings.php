@@ -2,7 +2,6 @@
 
 namespace App\Support;
 
-use App\Models\GalleryPhoto;
 use App\Models\Setting;
 
 class SiteSettings
@@ -113,7 +112,7 @@ class SiteSettings
         return [
             'global' => [
                 'label' => 'Navigasi, tombol & footer',
-                'description' => 'Berlaku di seluruh halaman publik: menu utama, tombol tema, tautan footer, dan catatan kredit.',
+                'description' => 'Berlaku di seluruh halaman publik: menu utama, tombol tema, tautan footer, dan label media sosial.',
                 'fields' => [
                     'skip_link' => $field('Tautan lompat ke konten', 60, 'Lewati ke konten'),
                     'nav_home' => $field('Menu beranda', 40, 'Beranda'),
@@ -137,10 +136,6 @@ class SiteSettings
                     'footer_address_link' => $field('Tautan alamat & peta', 60, 'Alamat & peta'),
                     'footer_member_link' => $field('Tautan panel anggota', 60, 'Panel anggota'),
                     'footer_admin_link' => $field('Tautan masuk pengelola', 60, 'Masuk pengelola'),
-                    'footer_credits_label' => $field('Judul kredit foto', 60, 'Kredit foto'),
-                    'footer_credits_note' => $field('Catatan kredit foto', 400, 'Sebagian foto dokumentasi berasal dari Wikimedia Commons dan dipakai sesuai lisensi masing-masing. Foto kegiatan asli komunitas dapat diunggah lewat panel admin.', 'textarea'),
-                    'footer_credits_empty' => $field('Teks saat belum ada kredit', 80, 'Belum ada kredit foto.'),
-                    'footer_credit_prefix' => $field('Awalan nama fotografer', 40, 'karya'),
                     'footer_rights' => $field('Penutup hak cipta', 100, 'Dibuat di Bandung.'),
                 ],
             ],
@@ -586,53 +581,13 @@ class SiteSettings
     }
 
     /**
-     * @return array{site: array<string, mixed>, photoCredits: list<array{title: string, artist: string, license: string, url: string|null}>}
+     * @return array{site: array<string, mixed>}
      */
     public static function shared(): array
     {
         return PublicCache::remember(PublicCache::KEY_SHARED, PublicCache::SITE_TTL, function (): array {
-            $site = self::all();
-            $credits = [];
-
-            $photos = GalleryPhoto::query()
-                ->whereNotNull('photographer')
-                ->where('photographer', '!=', '')
-                ->orderBy('sort_order')
-                ->get(['title', 'photographer', 'license', 'credit_url']);
-
-            foreach ($photos as $photo) {
-                $key = mb_strtolower($photo->photographer.'|'.($photo->credit_url ?? ''));
-                $credits[$key] = [
-                    'title' => $photo->title,
-                    'artist' => $photo->photographer,
-                    'license' => $photo->license,
-                    'url' => $photo->credit_url,
-                ];
-            }
-
-            foreach (['hero', 'about'] as $section) {
-                $artist = trim((string) ($site[$section]['image_credit'] ?? ''));
-                $url = trim((string) ($site[$section]['image_credit_url'] ?? ''));
-
-                if ($artist === '') {
-                    continue;
-                }
-
-                $key = mb_strtolower($artist.'|'.$url);
-
-                if (! isset($credits[$key])) {
-                    $credits[$key] = [
-                        'title' => $section === 'hero' ? 'Foto hero' : 'Foto halaman tentang',
-                        'artist' => $artist,
-                        'license' => '',
-                        'url' => $url !== '' ? $url : null,
-                    ];
-                }
-            }
-
             return [
-                'site' => $site,
-                'photoCredits' => array_values($credits),
+                'site' => self::all(),
             ];
         });
     }

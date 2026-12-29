@@ -100,7 +100,7 @@ Menu **Konten** (`/admin/konten`). Satu formulir mengatur seluruh teks dan gamba
 - **FAQ** — pasangan pertanyaan dan jawaban; baris kosong diabaikan.
 - **Kontak** — email, WhatsApp (wajib), Instagram, Strava, alamat, dan tautan Maps.
 
-Klik **Simpan konten**. Nilai kosong yang tidak wajib akan disimpan sebagai teks kosong dan tidak ditampilkan. Kredit foto yang diisi otomatis muncul di daftar kredit footer.
+Klik **Simpan konten**. Nilai kosong yang tidak wajib akan disimpan sebagai teks kosong dan tidak ditampilkan. Kredit foto tetap tersimpan sebagai data dokumentasi meski tidak ditampilkan di footer.
 
 ## 7. Mengelola Akun
 

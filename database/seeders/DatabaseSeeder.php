@@ -13,15 +13,17 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        User::query()->updateOrCreate(
-            ['email' => 'admin@gelombangrun.id'],
-            [
-                'name' => 'Admin Gelombang Run',
-                'password' => Hash::make('gelombang123'),
-                'is_admin' => true,
-                'email_verified_at' => now(),
-            ]
-        );
+        if (User::query()->where('is_admin', true)->doesntExist()) {
+            User::query()->firstOrCreate(
+                ['email' => 'admin@gelombangrun.id'],
+                [
+                    'name' => 'Admin Gelombang Run',
+                    'password' => Hash::make('gelombang123'),
+                    'is_admin' => true,
+                    'email_verified_at' => now(),
+                ]
+            );
+        }
 
         $this->call([
             SettingSeeder::class,

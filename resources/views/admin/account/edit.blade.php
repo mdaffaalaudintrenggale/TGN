@@ -52,20 +52,29 @@
 
                 <div class="field">
                     <label for="current_password">Kata sandi saat ini</label>
-                    <input id="current_password" name="current_password" type="password" autocomplete="current-password" placeholder="Wajib diisi bila mengganti kata sandi" @error('current_password') aria-invalid="true" aria-describedby="current_password_error" @enderror>
+                    <div class="password-field">
+                        <input id="current_password" name="current_password" type="password" autocomplete="current-password" placeholder="Wajib diisi bila mengganti kata sandi" @error('current_password') aria-invalid="true" aria-describedby="current_password_error" @enderror>
+                        <x-password-toggle target="current_password" />
+                    </div>
                     @error('current_password')<p class="field-error" id="current_password_error">{{ $message }}</p>@enderror
                 </div>
 
                 <div class="form-row">
                     <div class="field">
                         <label for="password">Kata sandi baru</label>
-                        <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="Minimal 8 karakter" @error('password') aria-invalid="true" aria-describedby="password_error" @enderror>
+                        <div class="password-field">
+                            <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="Minimal 8 karakter" @error('password') aria-invalid="true" aria-describedby="password_error" @enderror>
+                            <x-password-toggle target="password" />
+                        </div>
                         @error('password')<p class="field-error" id="password_error">{{ $message }}</p>@enderror
                     </div>
 
                     <div class="field">
                         <label for="password_confirmation">Ulangi kata sandi baru</label>
-                        <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" minlength="8" placeholder="Ketik ulang kata sandi baru">
+                        <div class="password-field">
+                            <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" minlength="8" placeholder="Ketik ulang kata sandi baru">
+                            <x-password-toggle target="password_confirmation" />
+                        </div>
                     </div>
                 </div>
 

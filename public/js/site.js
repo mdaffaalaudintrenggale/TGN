@@ -454,6 +454,26 @@
         }
     });
 
+    /* Show or hide password inputs. */
+    $$('[data-password-toggle]').forEach((toggle) => {
+        const wrapper = toggle.closest('.password-field');
+        const targetId = toggle.getAttribute('aria-controls');
+        const input = (targetId ? document.getElementById(targetId) : null)
+            ?? (wrapper ? $('input', wrapper) : null);
+
+        if (!(input instanceof HTMLInputElement)) {
+            return;
+        }
+
+        toggle.addEventListener('click', () => {
+            const reveal = input.type === 'password';
+
+            input.type = reveal ? 'text' : 'password';
+            toggle.setAttribute('aria-pressed', reveal ? 'true' : 'false');
+            toggle.setAttribute('aria-label', reveal ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+        });
+    });
+
     /* Admin content repeaters. */
     document.addEventListener('click', (event) => {
         const addButton = event.target instanceof Element ? event.target.closest('[data-add-row]') : null;

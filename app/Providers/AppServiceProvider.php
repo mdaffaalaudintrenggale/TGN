@@ -80,10 +80,7 @@ class AppServiceProvider extends ServiceProvider
             'errors::*',
             'admin.*',
         ], function ($view): void {
-            $shared = SiteSettings::shared();
-
-            $view->with('site', $shared['site']);
-            $view->with('photoCredits', $shared['photoCredits']);
+            $view->with('site', SiteSettings::shared()['site']);
         });
     }
 

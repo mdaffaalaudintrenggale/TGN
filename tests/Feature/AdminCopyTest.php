@@ -35,7 +35,10 @@ class AdminCopyTest extends TestCase
             ->get(route('admin.copy.edit', ['halaman' => 'global']))
             ->assertOk()
             ->assertSee('name="copy[global][nav_home]"', false)
+            ->assertSee('name="copy[global][footer_social_heading]"', false)
             ->assertSee('Lewati ke konten')
+            ->assertDontSee('name="copy[global][footer_credits_label]"', false)
+            ->assertDontSee('name="copy[global][footer_credits_note]"', false)
             ->assertDontSee('name="copy[home][hero_cta_primary]"', false);
 
         $this->actingAs($admin)

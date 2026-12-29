@@ -1,5 +1,5 @@
 /* Hallmark — shape: Community Running Hub — genre: playful — theme: Runova Night (pinned) — job: attend — posture: drenched
- * hero: split dark hero with photo art, lavender track SVG and overlapping light next-event ticket — nav: floating glass pill that splits into separate pills on scroll — footer: masthead columns with links, contact and credits
+ * hero: split dark hero with photo art, lavender track SVG and overlapping light next-event ticket — nav: floating glass pill that splits into separate pills on scroll — footer: masthead columns with links, contact and social profiles
  * imagery: documentary running photographs on dark violet surfaces — signature: warm-white next-event ticket lifting off a darkened photo gradient card
  * axes: near-black 285, display Manrope, accent violet 300 — contrast: pass — fold: pass — v2.0.0 */
 /* Hallmark · waive 24b · 2px optical half-steps on ticket, navigation and form controls · Runova ticket and navigation pills keep measured 2px optical steps against shared spacing tokens */
@@ -2363,41 +2363,6 @@ a.rv-account:hover {
     flex: 1 1 260px;
 }
 
-.credits {
-    flex: 1 1 320px;
-    max-width: 620px;
-}
-
-.credits summary {
-    width: fit-content;
-    color: var(--color-ink-2);
-    font-weight: var(--weight-bold);
-    cursor: pointer;
-}
-
-.credits-list {
-    display: grid;
-    gap: 6px;
-    margin-top: var(--space-sm);
-    padding-left: 20px;
-    list-style: disc;
-}
-
-.credits-list a {
-    color: var(--color-ink);
-    font-weight: var(--weight-bold);
-}
-
-.credits-list span {
-    color: var(--color-muted);
-}
-
-.credits-note {
-    margin-top: var(--space-sm);
-    max-width: 72ch;
-    line-height: 1.6;
-}
-
 /* Auth extras */
 .auth-logo {
     display: inline-flex;
@@ -3785,14 +3750,6 @@ details:not([open]) > :not(summary) {
     display: none;
 }
 
-.credits-list a {
-    display: inline-block;
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
 .btn--danger:hover,
 .btn--danger:focus-visible {
     background: var(--color-danger);
@@ -4809,13 +4766,17 @@ html[data-theme="light"] .rv-hero__backdrop img {
 
 /* Multicolumn footer with social profiles */
 .rv-footer__top {
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.95fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
     gap: clamp(32px, 6vw, 72px);
 }
 
 .rv-footer__cols {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: clamp(24px, 4vw, 48px);
+}
+
+.rv-footer__brand .footer-social {
+    margin-top: 2px;
 }
 
 .footer-social {
@@ -5144,4 +5105,93 @@ html[data-theme="light"] .auth-card.card {
         padding: var(--space-lg);
         border-radius: 24px;
     }
+}
+
+/* Password visibility toggle */
+.password-field {
+    position: relative;
+    display: block;
+    min-width: 0;
+}
+
+.field .password-field > input:not([type="checkbox"]):not([type="radio"]):not([type="file"]) {
+    padding-right: 52px;
+}
+
+.password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--color-muted);
+    cursor: pointer;
+    translate: 0 -50%;
+    transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+}
+
+.password-toggle:hover {
+    background: color-mix(in oklab, var(--color-ink) 8%, transparent);
+    color: var(--color-ink);
+}
+
+.password-toggle:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 1px;
+    color: var(--color-ink);
+}
+
+.password-toggle__icon {
+    display: grid;
+    place-items: center;
+}
+
+.password-toggle__icon--hide {
+    display: none;
+}
+
+.password-toggle[aria-pressed="true"] .password-toggle__icon--show {
+    display: none;
+}
+
+.password-toggle[aria-pressed="true"] .password-toggle__icon--hide {
+    display: grid;
+}
+
+.card .password-toggle {
+    color: var(--color-card-muted);
+}
+
+.card .password-toggle:hover {
+    background: var(--color-card-soft);
+    color: var(--color-card-ink);
+}
+
+.card .password-toggle:focus-visible {
+    outline-color: var(--color-card-ink);
+    color: var(--color-card-ink);
+}
+
+.auth-card.card .field .password-field > input:not([type="checkbox"]):not([type="radio"]):not([type="file"]) {
+    padding-right: 56px;
+}
+
+.auth-card.card .password-toggle {
+    color: color-mix(in oklab, var(--color-ink) 62%, transparent);
+}
+
+.auth-card.card .password-toggle:hover {
+    background: color-mix(in oklab, var(--color-ink) 10%, transparent);
+    color: var(--color-ink);
+}
+
+.auth-card.card .password-toggle:focus-visible {
+    outline: 3px solid color-mix(in oklab, var(--color-accent) 40%, transparent);
+    color: var(--color-ink);
 }

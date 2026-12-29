@@ -3544,3 +3544,74 @@ button {
     width: 0;
     height: 0;
 }
+
+/* Password visibility toggle */
+.password-field {
+    position: relative;
+    display: block;
+    min-width: 0;
+}
+
+.field .password-field > input:not([type="checkbox"]):not([type="radio"]):not([type="file"]) {
+    padding-right: 52px;
+}
+
+.password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--color-muted);
+    cursor: pointer;
+    translate: 0 -50%;
+    transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+}
+
+.password-toggle:hover {
+    background: color-mix(in oklab, var(--color-ink) 8%, transparent);
+    color: var(--color-ink);
+}
+
+.password-toggle:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 1px;
+    color: var(--color-ink);
+}
+
+.password-toggle__icon {
+    display: grid;
+    place-items: center;
+}
+
+.password-toggle__icon--hide {
+    display: none;
+}
+
+.password-toggle[aria-pressed="true"] .password-toggle__icon--show {
+    display: none;
+}
+
+.password-toggle[aria-pressed="true"] .password-toggle__icon--hide {
+    display: grid;
+}
+
+.card .password-toggle {
+    color: var(--color-card-muted);
+}
+
+.card .password-toggle:hover {
+    background: var(--color-card-soft);
+    color: var(--color-card-ink);
+}
+
+.card .password-toggle:focus-visible {
+    outline-color: var(--color-card-ink);
+    color: var(--color-card-ink);
+}

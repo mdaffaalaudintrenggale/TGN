@@ -71,14 +71,20 @@
             <div class="form-grid">
                 <div class="field">
                     <label for="password">{{ $isEdit ? 'Kata sandi baru' : 'Kata sandi' }} @if ($isEdit)<span class="optional">(opsional)</span>@endif</label>
-                    <input id="password" name="password" type="password" minlength="8" autocomplete="new-password" @required(! $isEdit) @error('password') aria-invalid="true" aria-describedby="password_error" @enderror>
+                    <div class="password-field">
+                        <input id="password" name="password" type="password" minlength="8" autocomplete="new-password" @required(! $isEdit) @error('password') aria-invalid="true" aria-describedby="password_error" @enderror>
+                        <x-password-toggle target="password" />
+                    </div>
                     <p class="field-hint">Minimal 8 karakter.</p>
                     @error('password')<p class="field-error" id="password_error">{{ $message }}</p>@enderror
                 </div>
 
                 <div class="field">
                     <label for="password_confirmation">Konfirmasi kata sandi</label>
-                    <input id="password_confirmation" name="password_confirmation" type="password" minlength="8" autocomplete="new-password" @required(! $isEdit)>
+                    <div class="password-field">
+                        <input id="password_confirmation" name="password_confirmation" type="password" minlength="8" autocomplete="new-password" @required(! $isEdit)>
+                        <x-password-toggle target="password_confirmation" />
+                    </div>
                 </div>
             </div>
 
