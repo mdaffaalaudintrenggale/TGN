@@ -10,7 +10,7 @@
     <link rel="preload" href="/fonts/gabarito-800-latin-1.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/manrope-500-latin-7.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/fonts/fonts.css">
-    <link rel="stylesheet" href="/css/site.css?v=1">
+    <link rel="stylesheet" href="/css/site.css?v=2">
     <link rel="stylesheet" href="/css/admin.css?v=4">
 </head>
 <body class="admin-body">
@@ -108,6 +108,6 @@
 
     <div class="admin-backdrop" data-admin-nav-close hidden></div>
 
-    <script src="/js/site.js?v=6" defer></script>
+    <script src="/js/site.js?v=7" defer></script>
 </body>
 </html>

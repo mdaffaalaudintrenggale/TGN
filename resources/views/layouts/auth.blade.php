@@ -30,11 +30,16 @@
     <link rel="preload" href="/fonts/manrope-500-latin-7.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/manrope-700-latin-13.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/fonts/fonts.css">
-    <link rel="stylesheet" href="/css/public.css?v=7">
+    <link rel="stylesheet" href="/css/public.css?v=9">
     @include('partials.theme')
 </head>
 <body class="auth-body @yield('body_class')">
     <canvas class="site-topography" data-topography aria-hidden="true"></canvas>
+    <div class="auth-ambient" aria-hidden="true">
+        <span class="auth-ambient__orb auth-ambient__orb--one"></span>
+        <span class="auth-ambient__orb auth-ambient__orb--two"></span>
+        <span class="auth-ambient__orb auth-ambient__orb--three"></span>
+    </div>
     <button type="button" class="rv-theme-toggle auth-theme-toggle" data-theme-toggle aria-label="{{ $initialThemeLabel }}" aria-pressed="{{ $defaultMode === 'light' ? 'true' : 'false' }}">
         <span class="rv-theme-toggle__sun" aria-hidden="true"><x-icon name="sun" width="18" height="18" /></span>
         <span class="rv-theme-toggle__moon" aria-hidden="true"><x-icon name="moon" width="18" height="18" /></span>
@@ -64,7 +69,7 @@
 
         <p class="auth-back"><a href="{{ route('home') }}">{{ $copy['auth']['back_home'] }}</a></p>
     </main>
-    <script src="/js/site.js?v=6" defer></script>
+    <script src="/js/site.js?v=7" defer></script>
     <script src="/js/topography.js?v=2" defer></script>
 </body>
 </html>

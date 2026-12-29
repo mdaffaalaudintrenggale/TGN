@@ -92,4 +92,18 @@ class AdminAuthTest extends TestCase
 
         $this->assertGuest();
     }
+
+    public function test_logout_notification_is_dismissible_on_the_homepage(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)->post(route('logout'));
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('data-flash', false)
+            ->assertSee('data-flash-dismiss', false)
+            ->assertSee('data-flash-autohide="6000"', false);
+
+        $this->assertStringContainsString('[data-flash-dismiss]', file_get_contents(public_path('js/site.js')));
+    }
 }

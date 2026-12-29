@@ -4,6 +4,85 @@
     const $ = (selector, scope = document) => scope.querySelector(selector);
     const $$ = (selector, scope = document) => Array.from(scope.querySelectorAll(selector));
 
+    /* Dismissible page notifications with a soft auto-hide timer. */
+    $$('[data-flash]').forEach((flash) => {
+        let timer = null;
+        let startedAt = 0;
+        let paused = false;
+        let remaining = Number.parseInt(flash.dataset.flashAutohide || '6000', 10);
+
+        if (!Number.isFinite(remaining) || remaining <= 0) {
+            remaining = 6000;
+        }
+
+        const remove = () => {
+            if (flash.classList.contains('is-leaving')) {
+                return;
+            }
+
+            flash.classList.add('is-leaving');
+            const done = () => {
+                if (!flash.isConnected) {
+                    return;
+                }
+
+                const wrapper = flash.closest('.flash-wrap');
+                flash.remove();
+
+                if (wrapper && !wrapper.querySelector('[data-flash]')) {
+                    wrapper.remove();
+                }
+            };
+
+            flash.addEventListener('transitionend', (event) => {
+                if (event.target === flash) {
+                    done();
+                }
+            });
+            window.setTimeout(done, 320);
+        };
+
+        const start = () => {
+            if (paused || remaining <= 0 || flash.classList.contains('is-leaving')) {
+                return;
+            }
+
+            startedAt = Date.now();
+            timer = window.setTimeout(remove, remaining);
+        };
+
+        const pause = () => {
+            if (paused) {
+                return;
+            }
+
+            paused = true;
+            window.clearTimeout(timer);
+            remaining = Math.max(0, remaining - (Date.now() - startedAt));
+        };
+
+        const resume = () => {
+            if (!paused) {
+                return;
+            }
+
+            paused = false;
+            start();
+        };
+
+        $('[data-flash-dismiss]', flash)?.addEventListener('click', remove);
+        flash.addEventListener('pointerenter', pause);
+        flash.addEventListener('pointerleave', resume);
+        flash.addEventListener('focusin', pause);
+        flash.addEventListener('focusout', resume);
+        flash.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                remove();
+            }
+        });
+        start();
+    });
+
     /* Public dark/light mode toggle, remembered per browser. */
     const root = document.documentElement;
     const themeMeta = $('meta[name="theme-color"]');

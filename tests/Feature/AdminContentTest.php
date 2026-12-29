@@ -727,6 +727,38 @@ class AdminContentTest extends TestCase
         $this->assertSame('Gabung sekarang', SiteSettings::all()['copy']['home']['hero_cta_primary']);
     }
 
+    public function test_admin_can_save_social_accounts_and_footer_links_follow_them(): void
+    {
+        $this->actingAs($this->admin)
+            ->put(route('admin.content.update'), $this->payload([
+                'contact' => [
+                    'instagram' => '@gelombangrunbandung',
+                    'youtube' => 'https://www.youtube.com/@gelombangrunbandung',
+                    'x' => 'gelombangrunbandung',
+                    'tiktok' => '@gelombangrunbandung',
+                ],
+            ]))
+            ->assertRedirect(route('admin.content.edit'))
+            ->assertSessionHas('success');
+
+        $contact = SiteSettings::all()['contact'];
+
+        $this->assertSame('@gelombangrunbandung', $contact['instagram']);
+        $this->assertSame('https://www.youtube.com/@gelombangrunbandung', $contact['youtube']);
+        $this->assertSame('gelombangrunbandung', $contact['x']);
+        $this->assertSame('@gelombangrunbandung', $contact['tiktok']);
+
+        auth()->logout();
+        $this->app['auth']->forgetGuards();
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('href="https://www.youtube.com/@gelombangrunbandung"', false)
+            ->assertSee('href="https://instagram.com/gelombangrunbandung"', false)
+            ->assertSee('href="https://x.com/gelombangrunbandung"', false)
+            ->assertSee('href="https://tiktok.com/@gelombangrunbandung"', false);
+    }
+
     public function test_appearance_and_hero_background_validation_rejects_bad_input(): void
     {
         $this->actingAs($this->admin)

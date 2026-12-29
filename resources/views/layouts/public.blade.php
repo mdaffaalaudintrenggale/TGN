@@ -30,7 +30,7 @@
     <link rel="preload" href="/fonts/manrope-500-latin-7.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/manrope-700-latin-13.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/fonts/fonts.css">
-    <link rel="stylesheet" href="/css/public.css?v=8">
+    <link rel="stylesheet" href="/css/public.css?v=9">
     @include('partials.theme')
     @stack('head')
 </head>
@@ -135,6 +135,39 @@
         @yield('content')
     </main>
 
+    @php
+        $socialNetworks = [
+            'youtube' => ['label' => 'YouTube', 'icon' => 'youtube', 'base' => 'https://youtube.com/', 'prefix' => '@'],
+            'instagram' => ['label' => 'Instagram', 'icon' => 'instagram', 'base' => 'https://instagram.com/', 'prefix' => ''],
+            'x' => ['label' => 'X', 'icon' => 'x', 'base' => 'https://x.com/', 'prefix' => ''],
+            'tiktok' => ['label' => 'TikTok', 'icon' => 'tiktok', 'base' => 'https://tiktok.com/', 'prefix' => '@'],
+        ];
+        $socialLinks = [];
+
+        foreach ($socialNetworks as $key => $network) {
+            $value = trim((string) ($site['contact'][$key] ?? ''));
+
+            if ($value === '') {
+                continue;
+            }
+
+            if (preg_match('#^https?://#i', $value) === 1) {
+                $href = $value;
+            } elseif (! str_starts_with($value, '@') && str_contains($value, '.') && ! str_contains($value, ' ')) {
+                $href = 'https://'.ltrim($value, '/');
+            } else {
+                $href = $network['base'].$network['prefix'].ltrim($value, '@');
+            }
+
+            $socialLinks[] = [
+                'label' => $network['label'],
+                'icon' => $network['icon'],
+                'value' => $value,
+                'href' => $href,
+            ];
+        }
+    @endphp
+
     <footer class="site-footer">
         <div class="wrap">
             <div class="rv-footer__top">
@@ -175,13 +208,26 @@
                             @if (! empty($site['contact']['email']))
                                 <li><a href="mailto:{{ $site['contact']['email'] }}">{{ $site['contact']['email'] }}</a></li>
                             @endif
-                            @if (! empty($site['contact']['instagram']))
-                                <li><a href="https://instagram.com/{{ ltrim($site['contact']['instagram'], '@') }}" target="_blank" rel="noopener">{{ $copy['global']['footer_instagram_label'] }} {{ $site['contact']['instagram'] }}</a></li>
-                            @endif
                             <li><a href="{{ route('about') }}#kontak">{{ $copy['global']['footer_address_link'] }}</a></li>
                             <li><a href="{{ route('member.dashboard') }}">{{ $copy['global']['footer_member_link'] }}</a></li>
                             <li><a href="{{ route('login') }}">{{ $copy['global']['footer_admin_link'] }}</a></li>
                         </ul>
+                    </div>
+
+                    <div class="footer-col footer-col--social">
+                        <p class="footer-heading">{{ $copy['global']['footer_social_heading'] }}</p>
+                        @if ($socialLinks !== [])
+                            <ul class="footer-social" aria-label="{{ $copy['global']['footer_social_heading'] }}">
+                                @foreach ($socialLinks as $social)
+                                    <li>
+                                        <a class="footer-social__link" href="{{ $social['href'] }}" target="_blank" rel="noopener noreferrer" aria-label="{{ $social['label'] }} {{ $social['value'] }}" title="{{ $social['label'] }} {{ $social['value'] }}">
+                                            <x-icon :name="$social['icon']" width="19" height="19" />
+                                            <span class="visually-hidden">{{ $social['label'] }} {{ $social['value'] }}</span>
+                                        </a>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @endif
                     </div>
                 </div>
             </div>
@@ -210,7 +256,7 @@
         </div>
     </footer>
 
-    <script src="/js/site.js?v=6" defer></script>
+    <script src="/js/site.js?v=7" defer></script>
     <script src="/js/topography.js?v=2" defer></script>
     @stack('scripts')
 </body>

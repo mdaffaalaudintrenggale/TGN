@@ -85,7 +85,7 @@ class PublicSiteTest extends TestCase
             ->assertOk()
             ->assertSee('class="site-topography" data-topography', false)
             ->assertSee('/js/topography.js?v=2', false)
-            ->assertSee('/css/public.css?v=8', false);
+            ->assertSee('/css/public.css?v=9', false);
 
         $this->get(route('login'))
             ->assertOk()
@@ -211,5 +211,22 @@ class PublicSiteTest extends TestCase
         $this->get('/rute-yang-tidak-ada')
             ->assertNotFound()
             ->assertSee('Rute ini tidak ada di peta kami.');
+    }
+
+    public function test_footer_renders_social_links_and_brand_icons(): void
+    {
+        $response = $this->get(route('home'))->assertOk();
+
+        $response
+            ->assertSee('class="rv-footer__cols"', false)
+            ->assertSee('class="footer-social"', false)
+            ->assertSee('href="https://youtube.com/@gelombangrun"', false)
+            ->assertSee('href="https://instagram.com/gelombangrun"', false)
+            ->assertSee('href="https://x.com/gelombangrun"', false)
+            ->assertSee('href="https://tiktok.com/@gelombangrun"', false)
+            ->assertSee('aria-label="YouTube @gelombangrun"', false)
+            ->assertSee('aria-label="Instagram @gelombangrun"', false)
+            ->assertSee('aria-label="X @gelombangrun"', false)
+            ->assertSee('aria-label="TikTok @gelombangrun"', false);
     }
 }

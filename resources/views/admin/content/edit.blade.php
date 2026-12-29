@@ -674,8 +674,30 @@
 
                 <div class="field">
                     <label for="contact_instagram">Instagram</label>
-                    <input id="contact_instagram" name="contact[instagram]" type="text" value="{{ old('contact.instagram', $content['contact']['instagram'] ?? '') }}" maxlength="60" placeholder="@gelombangrun" @error('contact.instagram') aria-invalid="true" aria-describedby="contact_instagram_error" @enderror>
+                    <input id="contact_instagram" name="contact[instagram]" type="text" value="{{ old('contact.instagram', $content['contact']['instagram'] ?? '') }}" maxlength="255" placeholder="@gelombangrun" @error('contact.instagram') aria-invalid="true" aria-describedby="contact_instagram_error" @enderror>
                     @error('contact.instagram')<p class="field-error" id="contact_instagram_error">{{ $message }}</p>@enderror
+                </div>
+
+                <div class="field">
+                    <label for="contact_youtube">YouTube</label>
+                    <input id="contact_youtube" name="contact[youtube]" type="text" value="{{ old('contact.youtube', $content['contact']['youtube'] ?? '') }}" maxlength="255" placeholder="@gelombangrun" @error('contact.youtube') aria-invalid="true" aria-describedby="contact_youtube_error" @enderror>
+                    @error('contact.youtube')<p class="field-error" id="contact_youtube_error">{{ $message }}</p>@enderror
+                </div>
+
+                <div class="field">
+                    <label for="contact_x">X</label>
+                    <input id="contact_x" name="contact[x]" type="text" value="{{ old('contact.x', $content['contact']['x'] ?? '') }}" maxlength="255" placeholder="@gelombangrun" @error('contact.x') aria-invalid="true" aria-describedby="contact_x_error" @enderror>
+                    @error('contact.x')<p class="field-error" id="contact_x_error">{{ $message }}</p>@enderror
+                </div>
+
+                <div class="field">
+                    <label for="contact_tiktok">TikTok</label>
+                    <input id="contact_tiktok" name="contact[tiktok]" type="text" value="{{ old('contact.tiktok', $content['contact']['tiktok'] ?? '') }}" maxlength="255" placeholder="@gelombangrun" @error('contact.tiktok') aria-invalid="true" aria-describedby="contact_tiktok_error" @enderror>
+                    @error('contact.tiktok')<p class="field-error" id="contact_tiktok_error">{{ $message }}</p>@enderror
+                </div>
+
+                <div class="field field--wide">
+                    <p class="field-hint">Untuk Instagram, YouTube, X, dan TikTok, isi nama pengguna (contoh @gelombangrun) atau tempel tautan profil lengkap. Ikon media sosial tampil di footer situs dan membuka akun di tab baru.</p>
                 </div>
 
                 <div class="field">
