@@ -799,4 +799,101 @@ class AdminContentTest extends TestCase
 
         $this->assertDatabaseCount('settings', 0);
     }
+
+    public function test_content_editor_shows_logo_size_control_and_live_preview(): void
+    {
+        $this->assertSame(100, SiteSettings::defaults()['brand']['logo_size']);
+
+        SiteSettings::save([
+            'brand' => [
+                'site_name' => 'Gelombang Pratinjau',
+                'tagline' => 'Lari pagi bareng.',
+                'logo_url' => '/uploads/logo/uji.png',
+                'logo_size' => 125,
+            ],
+        ]);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.content.edit'))
+            ->assertOk()
+            ->assertSee('Pratinjau sebelum disimpan')
+            ->assertSee('Seperti ini logo tampil di situs')
+            ->assertSee('Gelombang Pratinjau')
+            ->assertSee('name="brand[logo_size]"', false)
+            ->assertSee('type="range"', false)
+            ->assertSee('min="50"', false)
+            ->assertSee('max="160"', false)
+            ->assertSee('value="125"', false)
+            ->assertSee('data-logo-preview', false)
+            ->assertSee('data-logo-saved-src="/uploads/logo/uji.png"', false)
+            ->assertSee('--brand-logo-scale: 1.25;', false)
+            ->assertSee('data-logo-preview-img', false)
+            ->assertSee('data-logo-preview-mark', false)
+            ->assertSee('data-logo-size-input', false)
+            ->assertSee('Header situs')
+            ->assertSee('Footer situs')
+            ->assertSee('Halaman masuk')
+            ->assertSee('Sidebar panel admin');
+    }
+
+    public function test_admin_can_save_logo_size_and_layouts_render_its_scale(): void
+    {
+        $this->actingAs($this->admin)
+            ->put(route('admin.content.update'), $this->payload([
+                'brand' => ['logo_size' => 150],
+            ]))
+            ->assertRedirect(route('admin.content.edit'))
+            ->assertSessionHas('success');
+
+        $this->assertSame(150, SiteSettings::all()['brand']['logo_size']);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('style="--brand-logo-scale: 1.50"', false);
+
+        auth()->logout();
+        $this->app['auth']->forgetGuards();
+
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee('style="--brand-logo-scale: 1.50"', false);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('style="--brand-logo-scale: 1.50"', false);
+
+        $this->actingAs($this->admin)
+            ->put(route('admin.content.update'), $this->payload([
+                'brand' => ['logo_size' => 65],
+            ]))
+            ->assertRedirect(route('admin.content.edit'));
+
+        $this->assertSame(65, SiteSettings::all()['brand']['logo_size']);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('style="--brand-logo-scale: 0.65"', false);
+
+        $this->actingAs($this->admin)
+            ->put(route('admin.content.update'), $this->payload())
+            ->assertRedirect(route('admin.content.edit'));
+
+        $this->assertSame(65, SiteSettings::all()['brand']['logo_size']);
+    }
+
+    public function test_logo_size_validation_rejects_out_of_range_and_non_numeric_values(): void
+    {
+        foreach ([49, 161, 'besar'] as $value) {
+            $this->actingAs($this->admin)
+                ->from(route('admin.content.edit'))
+                ->put(route('admin.content.update'), $this->payload([
+                    'brand' => ['logo_size' => $value],
+                ]))
+                ->assertRedirect(route('admin.content.edit'))
+                ->assertSessionHasErrors('brand.logo_size');
+        }
+
+        $this->assertDatabaseCount('settings', 0);
+    }
 }

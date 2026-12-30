@@ -8,8 +8,9 @@
         : ($site['theme']['paper'] ?? '#111116');
     $initialThemeLabel = $defaultMode === 'light' ? $copy['global']['theme_to_dark'] : $copy['global']['theme_to_light'];
     $initialModeLabel = $defaultMode === 'light' ? $copy['global']['theme_mode_dark'] : $copy['global']['theme_mode_light'];
+    $logoScale = \App\Support\SiteSettings::logoScale($site['brand'] ?? []);
 @endphp
-<html lang="id" data-theme="{{ $defaultMode }}" data-default-theme="{{ $defaultMode }}" data-pattern="{{ $patternEnabled ? 'on' : 'off' }}" data-theme-to-light="{{ $copy['global']['theme_to_light'] }}" data-theme-to-dark="{{ $copy['global']['theme_to_dark'] }}" data-theme-mode-light="{{ $copy['global']['theme_mode_light'] }}" data-theme-mode-dark="{{ $copy['global']['theme_mode_dark'] }}">
+<html lang="id" data-theme="{{ $defaultMode }}" data-default-theme="{{ $defaultMode }}" data-pattern="{{ $patternEnabled ? 'on' : 'off' }}" data-theme-to-light="{{ $copy['global']['theme_to_light'] }}" data-theme-to-dark="{{ $copy['global']['theme_to_dark'] }}" data-theme-mode-light="{{ $copy['global']['theme_mode_light'] }}" data-theme-mode-dark="{{ $copy['global']['theme_mode_dark'] }}" style="--brand-logo-scale: {{ $logoScale }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -30,7 +31,7 @@
     <link rel="preload" href="/fonts/manrope-500-latin-7.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/manrope-700-latin-13.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/fonts/fonts.css">
-    <link rel="stylesheet" href="/css/public.css?v=12">
+    <link rel="stylesheet" href="/css/public.css?v=13">
     @include('partials.theme')
     @stack('head')
 </head>
@@ -235,7 +236,7 @@
         </div>
     </footer>
 
-    <script src="/js/site.js?v=9" defer></script>
+    <script src="/js/site.js?v=10" defer></script>
     <script src="/js/topography.js?v=2" defer></script>
     @stack('scripts')
 </body>

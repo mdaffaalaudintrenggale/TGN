@@ -8,6 +8,12 @@ class SiteSettings
 {
     public const KEY = 'site';
 
+    public const LOGO_SIZE_MIN = 50;
+
+    public const LOGO_SIZE_MAX = 160;
+
+    public const LOGO_SIZE_DEFAULT = 100;
+
     /**
      * @return array<string, mixed>
      */
@@ -18,6 +24,7 @@ class SiteSettings
                 'site_name' => 'Gelombang Run',
                 'tagline' => 'Lari bareng, pulang bawa cerita.',
                 'logo_url' => null,
+                'logo_size' => self::LOGO_SIZE_DEFAULT,
                 'footer_note' => 'Komunitas lari pagi di Bandung. Terbuka untuk siapa saja yang mau mulai.',
             ],
             'hero' => [
@@ -92,6 +99,28 @@ class SiteSettings
             'theme_light' => self::themeLightDefaults(),
             'copy' => self::copyDefaults(),
         ];
+    }
+
+    public static function normalizeLogoSize(mixed $value): int
+    {
+        if (! is_numeric($value)) {
+            return self::LOGO_SIZE_DEFAULT;
+        }
+
+        return max(
+            self::LOGO_SIZE_MIN,
+            min(self::LOGO_SIZE_MAX, (int) round((float) $value)),
+        );
+    }
+
+    /**
+     * @param  array<string, mixed>  $brand
+     */
+    public static function logoScale(array $brand): string
+    {
+        $size = self::normalizeLogoSize($brand['logo_size'] ?? self::LOGO_SIZE_DEFAULT);
+
+        return number_format($size / 100, 2, '.', '');
     }
 
     /**

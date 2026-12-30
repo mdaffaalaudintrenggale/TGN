@@ -65,6 +65,11 @@ class ContentController extends Controller
 
         $logoUrl = $current['brand']['logo_url'] ?? null;
         $oldLogo = $logoUrl;
+        $logoSize = SiteSettings::normalizeLogoSize(
+            $validated['brand']['logo_size']
+                ?? $current['brand']['logo_size']
+                ?? SiteSettings::LOGO_SIZE_DEFAULT,
+        );
 
         if ($request->boolean('brand.remove_logo')) {
             $logoUrl = null;
@@ -220,6 +225,7 @@ class ContentController extends Controller
                 'site_name' => $validated['brand']['site_name'],
                 'tagline' => (string) ($validated['brand']['tagline'] ?? ''),
                 'logo_url' => $logoUrl,
+                'logo_size' => $logoSize,
                 'footer_note' => (string) ($validated['brand']['footer_note'] ?? ''),
             ],
             'appearance' => $appearance,

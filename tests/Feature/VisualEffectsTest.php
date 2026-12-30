@@ -15,14 +15,14 @@ class VisualEffectsTest extends TestCase
             ->assertOk()
             ->assertSee('data-page-skeleton', false)
             ->assertSee('page-skeleton__card', false)
-            ->assertSee('/css/public.css?v=12', false)
-            ->assertSee('/js/site.js?v=9', false);
+            ->assertSee('/css/public.css?v=13', false)
+            ->assertSee('/js/site.js?v=10', false);
 
         $this->get(route('login'))
             ->assertOk()
             ->assertSee('data-page-skeleton', false)
-            ->assertSee('/css/public.css?v=12', false)
-            ->assertSee('/js/site.js?v=9', false);
+            ->assertSee('/css/public.css?v=13', false)
+            ->assertSee('/js/site.js?v=10', false);
     }
 
     public function test_public_styles_define_skeleton_and_reveal_effects(): void
@@ -50,5 +50,23 @@ class VisualEffectsTest extends TestCase
         $this->assertStringContainsString('revealPushSelectors', $script);
         $this->assertStringContainsString('prefers-reduced-motion', $script);
         $this->assertStringContainsString("image.classList.add('is-loading')", $script);
+    }
+
+    public function test_logo_preview_styles_and_scripts_use_controlled_scale(): void
+    {
+        $publicCss = (string) file_get_contents(public_path('css/public.css'));
+        $adminCss = (string) file_get_contents(public_path('css/admin.css'));
+        $siteCss = (string) file_get_contents(public_path('css/site.css'));
+        $script = (string) file_get_contents(public_path('js/site.js'));
+
+        $this->assertStringContainsString('calc(34px * var(--brand-logo-scale, 1))', $publicCss);
+        $this->assertStringContainsString('object-fit: contain;', $publicCss);
+        $this->assertStringContainsString('.logo-size-control', $adminCss);
+        $this->assertStringContainsString('.logo-preview', $adminCss);
+        $this->assertStringContainsString('--logo-preview-base', $adminCss);
+        $this->assertStringContainsString('calc(42px * var(--brand-logo-scale, 1))', $siteCss);
+        $this->assertStringContainsString('data-logo-preview', $script);
+        $this->assertStringContainsString('renderLogoPreview', $script);
+        $this->assertStringContainsString('brand-logo-scale', $script);
     }
 }

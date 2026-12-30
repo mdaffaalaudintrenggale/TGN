@@ -35,6 +35,15 @@
             'answer' => (string) old("faq_answer.$index", ''),
         ])->values()->all()
         : ($content['faq'] ?? []);
+
+    $brand = $content['brand'];
+    $logoSavedUrl = $brand['logo_url'] ?? null;
+    $logoSize = \App\Support\SiteSettings::normalizeLogoSize(old('brand.logo_size', $brand['logo_size'] ?? \App\Support\SiteSettings::LOGO_SIZE_DEFAULT));
+    $logoScale = number_format($logoSize / 100, 2, '.', '');
+    $removeSavedLogo = $hasOld && (bool) old('brand.remove_logo');
+    $previewLogoSrc = $removeSavedLogo ? null : $logoSavedUrl;
+    $previewSiteName = (string) old('brand.site_name', $brand['site_name']);
+    $previewTagline = (string) old('brand.tagline', $brand['tagline']);
 @endphp
 
 @section('content')
@@ -99,7 +108,7 @@
                             <div class="field">
                                 <label for="brand_logo">Logo situs <span class="optional">(opsional)</span></label>
                                 <input id="brand_logo" name="brand[logo]" type="file" accept="image/jpeg,image/png,image/webp" data-image-input @error('brand.logo') aria-invalid="true" aria-describedby="brand_logo_error" @enderror>
-                                <p class="field-hint">Format JPG, PNG, atau WebP, maksimal 2 MB. Logo tampil di header, menu seluler, footer, halaman masuk, dan sidebar panel admin. Bila kosong, situs memakai tanda gelombang bawaan. Berkas baru baru diunggah setelah tombol Simpan diklik; berkas lama dibersihkan otomatis setelah 7 hari.</p>
+                                <p class="field-hint">Format JPG, PNG, atau WebP, maksimal 2 MB. Logo tampil utuh mengikuti rasio aslinya di header, menu seluler, footer, halaman masuk, dan sidebar panel admin. Bila kosong, situs memakai tanda gelombang bawaan. Berkas baru baru diunggah setelah tombol Simpan diklik; berkas lama dibersihkan otomatis setelah 7 hari.</p>
                                 @error('brand.logo')<p class="field-error" id="brand_logo_error">{{ $message }}</p>@enderror
                             </div>
 
@@ -110,6 +119,84 @@
                                 </label>
                             @endif
                         </div>
+                    </div>
+                </div>
+
+                <div class="field field--wide">
+                    <div class="logo-size-control">
+                        <div class="logo-size-control__head">
+                            <label for="brand_logo_size">Ukuran logo</label>
+                            <output for="brand_logo_size" data-logo-size-output>{{ $logoSize }}%</output>
+                        </div>
+                        <input
+                            id="brand_logo_size"
+                            name="brand[logo_size]"
+                            type="range"
+                            min="{{ \App\Support\SiteSettings::LOGO_SIZE_MIN }}"
+                            max="{{ \App\Support\SiteSettings::LOGO_SIZE_MAX }}"
+                            step="5"
+                            value="{{ $logoSize }}"
+                            data-logo-size-input
+                            aria-describedby="brand_logo_size_hint{{ $errors->has('brand.logo_size') ? ' brand_logo_size_error' : '' }}"
+                            @error('brand.logo_size') aria-invalid="true" @enderror
+                        >
+                        <div class="logo-size-control__scale" aria-hidden="true">
+                            <span>Lebih kecil</span>
+                            <span>Bawaan 100%</span>
+                            <span>Lebih besar</span>
+                        </div>
+                        <p class="field-hint" id="brand_logo_size_hint">Geser untuk memperbesar atau memperkecil logo di seluruh halaman. Perubahan baru diterapkan ke situs setelah tombol Simpan diklik.</p>
+                        @error('brand.logo_size')<p class="field-error" id="brand_logo_size_error">{{ $message }}</p>@enderror
+                    </div>
+                </div>
+
+                <div class="field field--wide">
+                    <div class="logo-preview" data-logo-preview data-logo-saved-src="{{ $logoSavedUrl }}" style="--brand-logo-scale: {{ $logoScale }};">
+                        <div class="logo-preview__head">
+                            <div>
+                                <p class="logo-preview__eyebrow">Pratinjau sebelum disimpan</p>
+                                <h3>Seperti ini logo tampil di situs</h3>
+                                <p class="logo-preview__desc">Pilih berkas logo baru, ubah ukuran, atau ubah nama situs untuk melihat hasilnya di bawah. Situs publik baru berubah setelah tombol Simpan diklik.</p>
+                            </div>
+                            <span class="logo-preview__badge" data-logo-size-badge>{{ $logoSize }}%</span>
+                        </div>
+
+                        <div class="logo-preview__grid">
+                            <div class="logo-preview__sample">
+                                <span class="logo-preview__label">Header situs</span>
+                                <div class="logo-preview__nav">
+                                    <x-logo-preview-brand :src="$previewLogoSrc" :name="$previewSiteName !== '' ? $previewSiteName : 'Nama situs'" />
+                                    <span class="logo-preview__links" aria-hidden="true"><i></i><i></i><i></i></span>
+                                    <span class="logo-preview__pill">Daftar event</span>
+                                </div>
+                            </div>
+
+                            <div class="logo-preview__sample">
+                                <span class="logo-preview__label">Footer situs</span>
+                                <div class="logo-preview__footer">
+                                    <x-logo-preview-brand :src="$previewLogoSrc" :name="$previewSiteName !== '' ? $previewSiteName : 'Nama situs'" />
+                                    <span class="logo-preview__lines" aria-hidden="true"><i></i><i></i></span>
+                                </div>
+                            </div>
+
+                            <div class="logo-preview__sample">
+                                <span class="logo-preview__label">Halaman masuk</span>
+                                <div class="logo-preview__auth">
+                                    <x-logo-preview-brand :src="$previewLogoSrc" :name="$previewSiteName !== '' ? $previewSiteName : 'Nama situs'" />
+                                    <span class="logo-preview__tagline" data-logo-preview-tagline>{{ $previewTagline !== '' ? $previewTagline : 'Tagline situs' }}</span>
+                                </div>
+                            </div>
+
+                            <div class="logo-preview__sample">
+                                <span class="logo-preview__label">Sidebar panel admin</span>
+                                <div class="logo-preview__admin">
+                                    <x-logo-preview-brand :src="$previewLogoSrc" :name="$previewSiteName !== '' ? $previewSiteName : 'Nama situs'" />
+                                    <span class="logo-preview__admin-lines" aria-hidden="true"><i></i><i></i><i></i></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <p class="logo-preview__foot">Ukuran logo berlaku untuk semua penempatan dan mengikuti rasio asli berkas agar tidak terpotong.</p>
                     </div>
                 </div>
             </div>

@@ -684,18 +684,26 @@ button {
     display: grid;
     place-items: center;
     flex-shrink: 0;
-    width: 34px;
-    height: 34px;
+    width: calc(34px * var(--brand-logo-scale, 1));
+    height: calc(34px * var(--brand-logo-scale, 1));
     border-radius: 12px;
     background: var(--color-card);
     color: var(--color-accent-2);
 }
 
+.rv-nav__mark svg {
+    width: 58%;
+    height: 58%;
+}
+
 .rv-nav__logo {
-    width: 34px;
-    height: 34px;
+    flex-shrink: 0;
+    width: auto;
+    height: calc(34px * var(--brand-logo-scale, 1));
+    max-width: min(calc(156px * var(--brand-logo-scale, 1)), 42vw);
     border-radius: 12px;
-    object-fit: cover;
+    object-fit: contain;
+    object-position: left center;
 }
 
 .rv-nav__name {
@@ -2366,10 +2374,13 @@ a.rv-account:hover {
 }
 
 .auth-logo img {
-    width: 34px;
-    height: 34px;
+    flex-shrink: 0;
+    width: auto;
+    height: calc(34px * var(--brand-logo-scale, 1));
+    max-width: min(calc(156px * var(--brand-logo-scale, 1)), 52vw);
     border-radius: 12px;
-    object-fit: cover;
+    object-fit: contain;
+    object-position: left center;
 }
 
 /* Page head */
@@ -4056,10 +4067,14 @@ details:not([open]) > :not(summary) {
         font-size: var(--text-sm);
     }
 
-    .rv-nav__mark,
+    .rv-nav__mark {
+        width: calc(30px * var(--brand-logo-scale, 1));
+        height: calc(30px * var(--brand-logo-scale, 1));
+    }
+
     .rv-nav__logo {
-        width: 32px;
-        height: 32px;
+        height: calc(30px * var(--brand-logo-scale, 1));
+        max-width: min(calc(132px * var(--brand-logo-scale, 1)), 40vw);
     }
 
     .rv-nav__menu-btn {

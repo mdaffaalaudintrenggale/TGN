@@ -554,10 +554,12 @@ button {
 }
 
 .brand-logo {
+    flex-shrink: 0;
     width: auto;
-    max-width: 148px;
-    height: 42px;
+    max-width: calc(148px * var(--brand-logo-scale, 1));
+    height: calc(42px * var(--brand-logo-scale, 1));
     object-fit: contain;
+    object-position: left center;
 }
 
 .brand-name {

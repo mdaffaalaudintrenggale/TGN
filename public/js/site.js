@@ -671,6 +671,108 @@
         });
     });
 
+    /* Logo size control and live preview before the content form is saved. */
+    const logoPreview = $('[data-logo-preview]');
+
+    if (logoPreview) {
+        const logoFileInput = $('#brand_logo');
+        const removeLogoInput = $('input[name="brand[remove_logo]"]');
+        const logoSizeInput = $('[data-logo-size-input]');
+        const siteNameInput = $('#brand_site_name');
+        const taglineInput = $('#brand_tagline');
+        const savedLogoSrc = logoPreview.dataset.logoSavedSrc || '';
+        const previewImages = $$('[data-logo-preview-img]', logoPreview);
+        const previewMarks = $$('[data-logo-preview-mark]', logoPreview);
+        const previewNames = $$('[data-logo-preview-name]', logoPreview);
+        const previewTaglines = $$('[data-logo-preview-tagline]', logoPreview);
+        const sizeOutputs = $$('[data-logo-size-output], [data-logo-size-badge]');
+        let selectedLogoObjectUrl = '';
+        let selectedLogoUrl = '';
+
+        const renderLogoPreview = () => {
+            const removeChecked = Boolean(removeLogoInput && removeLogoInput.checked);
+            const src = selectedLogoUrl || (removeChecked ? '' : savedLogoSrc);
+
+            previewImages.forEach((image) => {
+                if (src) {
+                    image.src = src;
+                    image.hidden = false;
+                } else {
+                    image.removeAttribute('src');
+                    image.hidden = true;
+                }
+            });
+
+            previewMarks.forEach((mark) => {
+                mark.hidden = Boolean(src);
+            });
+        };
+
+        const renderLogoSize = () => {
+            if (!logoSizeInput) {
+                return;
+            }
+
+            const min = Number.parseInt(logoSizeInput.min, 10) || 50;
+            const max = Number.parseInt(logoSizeInput.max, 10) || 160;
+            const size = Math.min(max, Math.max(min, Number.parseInt(logoSizeInput.value, 10) || 100));
+            const scale = (size / 100).toFixed(2);
+
+            logoPreview.style.setProperty('--brand-logo-scale', scale);
+            sizeOutputs.forEach((output) => {
+                output.textContent = size + '%';
+            });
+        };
+
+        const renderLogoName = () => {
+            const value = siteNameInput && siteNameInput.value.trim() !== ''
+                ? siteNameInput.value.trim()
+                : 'Nama situs';
+
+            previewNames.forEach((name) => {
+                name.textContent = value;
+            });
+        };
+
+        const renderLogoTagline = () => {
+            const value = taglineInput && taglineInput.value.trim() !== ''
+                ? taglineInput.value.trim()
+                : 'Tagline situs';
+
+            previewTaglines.forEach((tagline) => {
+                tagline.textContent = value;
+            });
+        };
+
+        logoFileInput?.addEventListener('change', () => {
+            if (selectedLogoObjectUrl) {
+                URL.revokeObjectURL(selectedLogoObjectUrl);
+                selectedLogoObjectUrl = '';
+            }
+
+            const file = logoFileInput.files && logoFileInput.files[0];
+
+            if (file && file.type.startsWith('image/')) {
+                selectedLogoObjectUrl = URL.createObjectURL(file);
+                selectedLogoUrl = selectedLogoObjectUrl;
+            } else {
+                selectedLogoUrl = '';
+            }
+
+            renderLogoPreview();
+        });
+
+        removeLogoInput?.addEventListener('change', renderLogoPreview);
+        logoSizeInput?.addEventListener('input', renderLogoSize);
+        siteNameInput?.addEventListener('input', renderLogoName);
+        taglineInput?.addEventListener('input', renderLogoTagline);
+
+        renderLogoPreview();
+        renderLogoSize();
+        renderLogoName();
+        renderLogoTagline();
+    }
+
     /* Admin theme colour picker and hex input stay in sync. */
     document.addEventListener('input', (event) => {
         const input = event.target;

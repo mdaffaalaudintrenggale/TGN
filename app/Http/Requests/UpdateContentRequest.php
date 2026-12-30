@@ -29,6 +29,7 @@ class UpdateContentRequest extends FormRequest
             'brand.tagline' => ['nullable', 'string', 'max:160'],
             'brand.footer_note' => ['nullable', 'string', 'max:300'],
             'brand.logo' => $logoRule,
+            'brand.logo_size' => ['nullable', 'integer', 'min:'.SiteSettings::LOGO_SIZE_MIN, 'max:'.SiteSettings::LOGO_SIZE_MAX],
             'brand.remove_logo' => ['nullable', 'boolean'],
 
             'hero' => ['required', 'array'],
@@ -135,6 +136,9 @@ class UpdateContentRequest extends FormRequest
     {
         return [
             'brand.site_name.required' => 'Nama situs wajib diisi.',
+            'brand.logo_size.integer' => 'Ukuran logo harus berupa angka persen.',
+            'brand.logo_size.min' => 'Ukuran logo minimal '.SiteSettings::LOGO_SIZE_MIN.'%.',
+            'brand.logo_size.max' => 'Ukuran logo maksimal '.SiteSettings::LOGO_SIZE_MAX.'%.',
             'hero.title.required' => 'Judul hero wajib diisi.',
             'hero.sentence.required' => 'Kalimat pembuka hero wajib diisi.',
             'hero.image_alt.required' => 'Teks alternatif foto hero wajib diisi.',
