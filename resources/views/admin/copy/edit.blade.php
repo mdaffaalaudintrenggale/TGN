@@ -56,6 +56,10 @@
         @method('PUT')
         <input type="hidden" name="halaman" value="{{ $activeGroup }}">
 
+        <x-admin-form-actions :cancel-url="route('admin.dashboard')" sticky>
+            Simpan teks halaman
+        </x-admin-form-actions>
+
         <section class="panel tile" id="teks-{{ $activeGroup }}">
             <div class="panel__head">
                 <div>

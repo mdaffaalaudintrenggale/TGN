@@ -216,7 +216,6 @@
                         @endif
                     </div>
 
-                    <p class="rv-route__file">Berkas GPX: <strong>{{ ($homeGpx['gpx_name'] ?? '') ?: 'rute.gpx' }}</strong></p>
                 </div>
 
                 <div class="rv-route__card">

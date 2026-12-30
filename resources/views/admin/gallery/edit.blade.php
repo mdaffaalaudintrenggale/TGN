@@ -62,6 +62,10 @@
                 @csrf
                 @method('PATCH')
 
+                <x-admin-form-actions :cancel-url="route('admin.gallery.index')" sticky>
+                    Simpan perubahan
+                </x-admin-form-actions>
+
                 <div class="field">
                     <label for="title">Judul foto</label>
                     <input id="title" name="title" type="text" value="{{ old('title', $photo->title) }}" required maxlength="120" @error('title') aria-invalid="true" aria-describedby="title_error" @enderror>

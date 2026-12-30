@@ -26,15 +26,16 @@
             } catch (error) {}
         })();
     </script>
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    @include('partials.favicon')
     <link rel="preload" href="/fonts/manrope-500-latin-7.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/manrope-700-latin-13.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/fonts/fonts.css">
-    <link rel="stylesheet" href="/css/public.css?v=10">
+    <link rel="stylesheet" href="/css/public.css?v=12">
     @include('partials.theme')
     @stack('head')
 </head>
 <body class="site-body @yield('body_class')">
+    @include('partials.page-skeleton')
     <canvas class="site-topography" data-topography aria-hidden="true"></canvas>
     <a class="skip-link" href="#konten">{{ $copy['global']['skip_link'] }}</a>
 
@@ -234,7 +235,7 @@
         </div>
     </footer>
 
-    <script src="/js/site.js?v=8" defer></script>
+    <script src="/js/site.js?v=9" defer></script>
     <script src="/js/topography.js?v=2" defer></script>
     @stack('scripts')
 </body>

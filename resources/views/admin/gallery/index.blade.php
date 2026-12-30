@@ -30,6 +30,10 @@
             <form method="POST" action="{{ route('admin.gallery.store') }}" enctype="multipart/form-data" class="form">
                 @csrf
 
+                <x-admin-form-actions icon="plus" sticky>
+                    Unggah foto
+                </x-admin-form-actions>
+
                 <div class="field">
                     <label for="title">Judul foto</label>
                     <input id="title" name="title" type="text" value="{{ old('title') }}" required maxlength="120" placeholder="Contoh: Briefing rute sebelum start" @error('title') aria-invalid="true" aria-describedby="title_error" @enderror>

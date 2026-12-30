@@ -6,12 +6,12 @@
     <title>@yield('title', 'Panel Admin') | {{ $site['brand']['site_name'] }}</title>
     <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#0a0a0a">
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    @include('partials.favicon')
     <link rel="preload" href="/fonts/gabarito-800-latin-1.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/manrope-500-latin-7.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/fonts/fonts.css">
     <link rel="stylesheet" href="/css/site.css?v=3">
-    <link rel="stylesheet" href="/css/admin.css?v=4">
+    <link rel="stylesheet" href="/css/admin.css?v=5">
 </head>
 <body class="admin-body">
     <a class="skip-link" href="#konten">Lewati ke konten</a>
@@ -108,6 +108,6 @@
 
     <div class="admin-backdrop" data-admin-nav-close hidden></div>
 
-    <script src="/js/site.js?v=8" defer></script>
+    <script src="/js/site.js?v=9" defer></script>
 </body>
 </html>

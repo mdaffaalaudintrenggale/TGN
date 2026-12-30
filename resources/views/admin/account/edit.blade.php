@@ -31,6 +31,10 @@
                 @csrf
                 @method('PUT')
 
+                <x-admin-form-actions sticky>
+                    Simpan perubahan akun
+                </x-admin-form-actions>
+
                 <div class="form-row">
                     <div class="field">
                         <label for="name">Nama lengkap</label>

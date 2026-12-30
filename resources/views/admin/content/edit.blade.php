@@ -62,6 +62,10 @@
         @csrf
         @method('PUT')
 
+        <x-admin-form-actions :cancel-url="route('admin.dashboard')" sticky>
+            Simpan konten situs
+        </x-admin-form-actions>
+
         <section class="panel tile">
             <div class="panel__head">
                 <h2>Identitas dan logo</h2>

@@ -734,6 +734,23 @@
     gap: var(--space-md);
 }
 
+.form-actions--sticky {
+    position: sticky;
+    top: var(--space-xs);
+    z-index: 15;
+    padding: 10px 12px;
+    border: var(--rule-hair) solid var(--color-rule);
+    border-radius: 18px;
+    background: var(--color-paper);
+    box-shadow: var(--shadow-pop);
+}
+
+.form-actions--sticky .btn {
+    min-height: 44px;
+    padding: 10px 18px;
+    font-size: var(--text-md);
+}
+
 .upload-field {
     display: grid;
     grid-template-columns: 220px minmax(0, 1fr);

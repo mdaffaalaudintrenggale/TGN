@@ -232,7 +232,7 @@ class AdminCopyTest extends TestCase
 
         $home = $this->get(route('home'))->assertOk();
         $this->assertStringContainsString('src="/uploads/logo/logo-uji.png"', $home->getContent());
-        $this->assertSame(3, substr_count($home->getContent(), '/uploads/logo/logo-uji.png'));
+        $this->assertSame(4, substr_count($home->getContent(), '/uploads/logo/logo-uji.png'));
         $home->assertSee('data-theme-to-light="Ganti ke mode cerah"', false)
             ->assertSee('data-theme-mode-light="Mode cerah"', false);
 

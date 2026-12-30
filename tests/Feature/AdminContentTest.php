@@ -246,6 +246,13 @@ class AdminContentTest extends TestCase
         $this->assertStringStartsWith('/uploads/logo/', (string) $firstLogo);
         $this->assertFileExists($firstPath);
 
+        $faviconTag = '<link rel="icon" href="'.$firstLogo.'" type="image/jpeg">';
+        $this->get(route('home'))->assertOk()->assertSee($faviconTag, false);
+        $this->actingAs($this->admin)->get(route('admin.dashboard'))->assertOk()->assertSee($faviconTag, false);
+        auth()->logout();
+        $this->app['auth']->forgetGuards();
+        $this->get(route('login'))->assertOk()->assertSee($faviconTag, false);
+
         $this->actingAs($this->admin)
             ->put(route('admin.content.update'), $this->payload([
                 'brand' => ['logo' => $this->seedUpload('logo-kedua.jpg')],
@@ -277,6 +284,10 @@ class AdminContentTest extends TestCase
         $this->purgeUploadsAfterRetention();
 
         $this->assertFileDoesNotExist($secondPath);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('<link rel="icon" href="/favicon.svg" type="image/svg+xml">', false);
     }
 
     public function test_admin_can_replace_and_restore_hero_and_about_images(): void
@@ -621,6 +632,7 @@ class AdminContentTest extends TestCase
             ->assertSee('Ikuti rute lari minggu ini')
             ->assertSee('Unduh rute GPX lalu buka titik kumpul di Google Maps.')
             ->assertSee('Unduh GPX')
+            ->assertDontSee('Berkas GPX:')
             ->assertSee('Lihat peta')
             ->assertSee(route('home.gpx'), false)
             ->assertSee('https://maps.google.com/?q=Gedung+Sate+Bandung', false)

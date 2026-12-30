@@ -43,6 +43,10 @@
             @method('PUT')
         @endif
 
+        <x-admin-form-actions :cancel-url="route('admin.event.index')" sticky>
+            {{ $isEdit ? 'Simpan perubahan' : 'Simpan event' }}
+        </x-admin-form-actions>
+
         <section class="panel tile">
             <div class="panel__head">
                 <h2>Informasi utama</h2>

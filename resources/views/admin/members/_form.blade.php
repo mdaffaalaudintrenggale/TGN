@@ -31,6 +31,10 @@
             @method('PUT')
         @endif
 
+        <x-admin-form-actions :cancel-url="route('admin.members.index')" sticky>
+            {{ $isEdit ? 'Simpan perubahan' : 'Simpan anggota' }}
+        </x-admin-form-actions>
+
         <section class="panel tile">
             <div class="panel__head">
                 <h2>Data anggota</h2>
