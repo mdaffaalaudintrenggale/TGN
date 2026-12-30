@@ -96,9 +96,10 @@ Variabel environment proses menimpa nilai di `.env` lokal, jadi database lokal t
 
 Catatan:
 
-- `db:seed --force` mengisi akun admin, konten awal, 10 event contoh, 179 pendaftar contoh, dan 20 foto galeri contoh. Untuk situs produksi yang bersih, Anda bisa menghapus data contoh lewat panel admin setelah login.
+- `db:seed --force` mengisi akun admin, konten awal, 10 event contoh, 179 pendaftar contoh, dan 20 foto galeri contoh **hanya pada database yang masih kosong**. Seeder bersifat non-destruktif: menjalankan ulang `db:seed --force` saat deploy tidak menimpa konten, event, foto, pendaftar, atau akun admin yang sudah tersimpan. Untuk situs produksi yang bersih, Anda bisa menghapus data contoh lewat panel admin setelah login.
 - **Segera ganti kata sandi** `admin@gelombangrun.id` (default `gelombang123`) lewat menu **Akun** setelah login pertama.
-- Setiap kali ada migrasi baru di kode, jalankan `php artisan migrate --force` dengan cara yang sama sebelum atau sesudah deploy.
+- Setiap kali ada migrasi baru di kode, jalankan `php artisan migrate --force` dengan cara yang sama sebelum atau sesudah deploy. Jangan menjalankan `migrate:fresh`, `db:wipe`, atau `migrate:reset` ke database Supabase produksi.
+- Saat deploy ulang, cukup jalankan `php artisan migrate --force` (bila ada migrasi baru) dan opsional `php artisan db:seed --force`; keduanya tidak menghapus data yang sudah tersimpan.
 - Jika memakai transaction pooler, tambahkan `$env:DB_EMULATE_PREPARES = 'true'` dan gunakan port `6543` pada `DB_URL`.
 
 ## Bagian 3 — Environment Variables di Vercel
@@ -122,6 +123,7 @@ Buka proyek Vercel → **Settings → Environment Variables** (atau lewat CLI `v
 | `SESSION_DRIVER` | `database` | ya (default image) |
 | `SESSION_SECURE_COOKIE` | `true` | disarankan |
 | `CACHE_STORE` | `database` | ya (default image) |
+| `PUBLIC_CACHE_STORE` | `database` | ya (default image) |
 | `QUEUE_CONNECTION` | `sync` | ya (default image) |
 | `UPLOAD_DRIVER` | `supabase` | ya (default image) |
 | `SUPABASE_URL` | `https://[PROJECT-REF].supabase.co` | **ya** |
@@ -218,7 +220,8 @@ vercel dev
 | Unggah gagal `403`/`401` | Kunci salah, kunci publishable, atau kunci sudah dirotasi | Pakai kunci rahasia `sb_secret_...`/`service_role`, perbarui env Vercel, redeploy. |
 | Unggah gagal `Supabase Storage belum dikonfigurasi` | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, atau `SUPABASE_BUCKET` kosong | Lengkapi Environment Variables dan redeploy. |
 | Redirect/login mengarah ke `http://` | `APP_URL` masih http atau domain salah | Set `APP_URL=https://...`; aplikasi sudah memercayai `X-Forwarded-*` dari Vercel. |
-| Gambar unggahan 404 setelah beberapa saat | `UPLOAD_DRIVER` masih `local` sehingga file ditulis ke disk container sementara | Pastikan `UPLOAD_DRIVER=supabase` dan bucket publik. |
+| Gambar unggahan 404 setelah beberapa saat | `UPLOAD_DRIVER` masih `local` sehingga file ditulis ke disk container sementara | Pastikan `UPLOAD_DRIVER=supabase` dan bucket publik. Di lingkungan Vercel (`VERCEL=1`), aplikasi otomatis memaksa driver `supabase` dan session/cache database agar data tidak hilang saat redeploy. |
+| Data lama hilang setelah deploy | Menjalankan `migrate:fresh`/`db:wipe` ke database produksi, atau `DB_URL` Vercel mengarah ke database lain | Hanya gunakan `php artisan migrate --force` ke `DB_URL` Supabase produksi; seeder sudah non-destruktif sehingga aman dijalankan ulang. |
 | Build gagal saat `composer install` | `composer.lock` tidak sinkron atau ekstensi kurang | Jalankan `composer install` di lokal untuk memastikan lockfile valid; jangan hapus `composer.lock`. |
 
 ## Checklist Go-Live

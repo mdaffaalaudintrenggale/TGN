@@ -88,6 +88,48 @@ class PublicCacheTest extends TestCase
         }
     }
 
+    public function test_cached_models_can_be_restored_from_the_database_store(): void
+    {
+        config([
+            'cache.stores.public' => [
+                'driver' => 'database',
+                'connection' => null,
+                'table' => 'cache',
+                'lock_connection' => null,
+                'lock_table' => 'cache_locks',
+            ],
+        ]);
+
+        Cache::forgetDriver('public');
+
+        $event = Event::factory()->create([
+            'title' => 'Lari Pagi Basis Data',
+            'slug' => 'lari-pagi-basis-data',
+        ]);
+        GalleryPhoto::factory()->create([
+            'title' => 'Foto Basis Data',
+            'event_id' => $event->id,
+        ]);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('Lari Pagi Basis Data')
+            ->assertSee('Foto Basis Data');
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('Lari Pagi Basis Data')
+            ->assertSee('Foto Basis Data');
+
+        $this->get(route('events.show', $event->slug))
+            ->assertOk()
+            ->assertSee('Lari Pagi Basis Data');
+
+        $this->get(route('gallery.index'))
+            ->assertOk()
+            ->assertSee('Foto Basis Data');
+    }
+
     public function test_public_caches_are_invalidated_when_content_changes(): void
     {
         $event = Event::factory()->create(['title' => 'Event Awal']);

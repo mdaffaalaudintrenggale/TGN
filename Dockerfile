@@ -41,9 +41,10 @@ ENV PORT=80 \
     APP_DEBUG=false \
     LOG_CHANNEL=stderr \
     DB_CONNECTION=pgsql \
-    SESSION_DRIVER=cookie \
+    SESSION_DRIVER=database \
     SESSION_SECURE_COOKIE=true \
-    CACHE_STORE=file \
+    CACHE_STORE=database \
+    PUBLIC_CACHE_STORE=database \
     QUEUE_CONNECTION=sync \
     UPLOAD_DRIVER=supabase
 

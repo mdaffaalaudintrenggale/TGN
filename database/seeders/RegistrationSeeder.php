@@ -14,6 +14,10 @@ class RegistrationSeeder extends Seeder
      */
     public function run(): void
     {
+        if (Registration::query()->exists()) {
+            return;
+        }
+
         $plan = [
             'gelombang-run-10k' => 34,
             'trail-ceria-dago' => 19,

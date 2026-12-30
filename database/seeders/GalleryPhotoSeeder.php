@@ -13,6 +13,10 @@ class GalleryPhotoSeeder extends Seeder
      */
     public function run(): void
     {
+        if (GalleryPhoto::query()->exists()) {
+            return;
+        }
+
         $dimensions = [
             'g17' => [1280, 853], 'g12' => [1600, 851], 'g07' => [1600, 1200], 'g32' => [1280, 848],
             'g25' => [1600, 1200], 'g24' => [1400, 1867], 'g45' => [1600, 1200], 'g44' => [1600, 1067],

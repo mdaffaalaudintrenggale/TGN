@@ -143,6 +143,12 @@ Status pendaftaran (`App\Models\Registration`):
 - 20 foto galeri dengan kredit Wikimedia Commons.
 - 1 baris `settings` (`key = site`) berisi konten awal yang dapat diedit di `/admin/konten`.
 
+Seeder bersifat non-destruktif dan aman dijalankan ulang saat deploy:
+
+- `SettingSeeder` hanya membuat baris `site` bila belum ada; konten yang sudah diedit admin tidak ditimpa.
+- `EventSeeder`, `GalleryPhotoSeeder`, dan `RegistrationSeeder` hanya berjalan pada database yang benar-benar masih kosong. Bila sudah ada data tersimpan, seeder melewati data contoh dan tidak menambah data palsu.
+- Admin default hanya dibuat bila belum ada akun admin; kata sandi dan email admin yang sudah ada tidak diubah.
+
 ## Koneksi Supabase Postgres
 
 Di Vercel, isi Environment Variables berikut (detail di [DEPLOYMENT.md](DEPLOYMENT.md)):
@@ -178,7 +184,7 @@ Catatan:
   ```
 
   Jangan commit berkas dump karena berisi data pribadi pendaftar (nama, email, nomor telepon).
-- Reset data lokal: `php artisan migrate:fresh --seed`.
+- Reset data lokal: `php artisan migrate:fresh --seed`. Jangan pernah menjalankan `migrate:fresh` ke database Supabase produksi karena akan menghapus seluruh data.
 - Menambah kolom: buat migrasi baru (`php artisan make:migration`), uji di lokal + test, lalu jalankan `php artisan migrate --force` ke Supabase sebelum/bersamaan dengan deploy kode yang membutuhkannya.
 
 ## Query yang Perlu Diperhatikan

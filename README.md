@@ -113,7 +113,7 @@ Test memakai SQLite in-memory (lihat `phpunit.xml`) dan tidak menyentuh database
 Ringkasan:
 
 1. Buat proyek **Supabase**, siapkan koneksi Postgres (Session pooler, port `5432`), bucket Storage publik `gelombang-run`, dan ambil `service_role` key.
-2. Jalankan `php artisan migrate --force` (dan `db:seed --force` untuk data awal) ke database Supabase dari komputer lokal/CI.
+2. Jalankan `php artisan migrate --force` (dan `db:seed --force` untuk data awal; seeder non-destruktif dan aman dijalankan ulang) ke database Supabase dari komputer lokal/CI.
 3. Deploy repo ke **Vercel**; `Dockerfile`, `Caddyfile`, dan `vercel.json` sudah disediakan (container FrankenPHP).
 4. Isi Environment Variables di Vercel: `APP_KEY`, `APP_URL`, `DB_URL`, `DB_SSLMODE=require`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, dan variabel lain di bawah.
 

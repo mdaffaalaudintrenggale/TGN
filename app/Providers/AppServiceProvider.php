@@ -21,7 +21,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->preferPersistentStorageOnVercel();
     }
 
     /**
@@ -82,6 +82,38 @@ class AppServiceProvider extends ServiceProvider
         ], function ($view): void {
             $view->with('site', SiteSettings::shared()['site']);
         });
+    }
+
+    /**
+     * Vercel container disks are ephemeral, so never fall back to file storage there.
+     */
+    private function preferPersistentStorageOnVercel(): void
+    {
+        if (! filter_var(env('VERCEL', false), FILTER_VALIDATE_BOOL)) {
+            return;
+        }
+
+        if (in_array(config('session.driver'), ['file', 'array'], true)) {
+            config(['session.driver' => 'database']);
+        }
+
+        if (in_array(config('cache.default'), ['file', 'array'], true)) {
+            config(['cache.default' => 'database']);
+        }
+
+        if (config('cache.stores.public.driver') === 'file') {
+            config([
+                'cache.stores.public.driver' => 'database',
+                'cache.stores.public.connection' => config('cache.stores.database.connection'),
+                'cache.stores.public.table' => config('cache.stores.database.table'),
+                'cache.stores.public.lock_connection' => config('cache.stores.database.lock_connection'),
+                'cache.stores.public.lock_table' => config('cache.stores.database.lock_table'),
+            ]);
+        }
+
+        if (config('uploads.driver') === 'local') {
+            config(['uploads.driver' => 'supabase']);
+        }
     }
 
     /**
