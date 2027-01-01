@@ -665,6 +665,163 @@
             return parts[0] / parts[1];
         };
 
+        const BACKGROUND_LOW_DISTANCE = 30;
+        const BACKGROUND_HIGH_DISTANCE = 78;
+
+        const detectBackgroundColor = (data, width, height) => {
+            const buckets = new Map();
+            const step = Math.max(1, Math.round(Math.max(width, height) / 80));
+            const addSample = (x, y) => {
+                const index = (y * width + x) * 4;
+                const alpha = data[index + 3];
+
+                if (alpha < 16) {
+                    return;
+                }
+
+                const red = data[index];
+                const green = data[index + 1];
+                const blue = data[index + 2];
+                const key = ((red >> 4) << 8) | ((green >> 4) << 4) | (blue >> 4);
+                const bucket = buckets.get(key) || { count: 0, red: 0, green: 0, blue: 0 };
+
+                bucket.count += 1;
+                bucket.red += red;
+                bucket.green += green;
+                bucket.blue += blue;
+                buckets.set(key, bucket);
+            };
+
+            for (let x = 0; x < width; x += step) {
+                addSample(x, 0);
+                addSample(x, height - 1);
+            }
+
+            for (let y = 0; y < height; y += step) {
+                addSample(0, y);
+                addSample(width - 1, y);
+            }
+
+            let best = null;
+
+            buckets.forEach((bucket) => {
+                if (!best || bucket.count > best.count) {
+                    best = bucket;
+                }
+            });
+
+            if (!best) {
+                return null;
+            }
+
+            return {
+                red: best.red / best.count,
+                green: best.green / best.count,
+                blue: best.blue / best.count
+            };
+        };
+
+        const removeCanvasBackground = (canvas, context) => {
+            const width = canvas.width;
+            const height = canvas.height;
+
+            if (width < 1 || height < 1) {
+                return false;
+            }
+
+            const imageData = context.getImageData(0, 0, width, height);
+            const data = imageData.data;
+            const background = detectBackgroundColor(data, width, height);
+
+            if (!background) {
+                return true;
+            }
+
+            for (let index = 0; index < data.length; index += 4) {
+                if (data[index + 3] === 0) {
+                    continue;
+                }
+
+                const red = data[index] - background.red;
+                const green = data[index + 1] - background.green;
+                const blue = data[index + 2] - background.blue;
+                const distance = Math.sqrt(red * red + green * green + blue * blue);
+
+                if (distance <= BACKGROUND_LOW_DISTANCE) {
+                    data[index + 3] = 0;
+                } else if (distance < BACKGROUND_HIGH_DISTANCE) {
+                    const ratio = (distance - BACKGROUND_LOW_DISTANCE) / (BACKGROUND_HIGH_DISTANCE - BACKGROUND_LOW_DISTANCE);
+                    data[index + 3] = Math.round(data[index + 3] * ratio);
+
+                    if (data[index + 3] <= 4) {
+                        data[index + 3] = 0;
+                    }
+                }
+            }
+
+            context.putImageData(imageData, 0, 0);
+
+            return true;
+        };
+
+        const createTransparentFile = async (file) => {
+            const objectUrl = URL.createObjectURL(file);
+
+            try {
+                const image = await new Promise((resolve, reject) => {
+                    const element = new Image();
+
+                    element.onload = () => resolve(element);
+                    element.onerror = () => reject(new Error('Gambar tidak bisa dimuat.'));
+                    element.src = objectUrl;
+                });
+                const naturalWidth = image.naturalWidth || image.width;
+                const naturalHeight = image.naturalHeight || image.height;
+
+                if (naturalWidth < 1 || naturalHeight < 1) {
+                    throw new Error('Ukuran gambar tidak valid.');
+                }
+
+                const maxDimension = 1600;
+                const scale = Math.min(1, maxDimension / Math.max(naturalWidth, naturalHeight));
+                const width = Math.max(1, Math.round(naturalWidth * scale));
+                const height = Math.max(1, Math.round(naturalHeight * scale));
+                const canvas = document.createElement('canvas');
+
+                canvas.width = width;
+                canvas.height = height;
+
+                const context = canvas.getContext('2d');
+
+                if (!context) {
+                    throw new Error('Kanvas tidak tersedia.');
+                }
+
+                context.imageSmoothingEnabled = true;
+                context.imageSmoothingQuality = 'high';
+                context.drawImage(image, 0, 0, width, height);
+
+                if (!removeCanvasBackground(canvas, context)) {
+                    throw new Error('Latar belakang tidak terdeteksi.');
+                }
+
+                const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+
+                if (!blob) {
+                    throw new Error('Gambar transparan gagal dibuat.');
+                }
+
+                const baseName = (file.name || 'logo').replace(/\.[^.]+$/, '') || 'logo';
+
+                return new File([blob], baseName + '-transparan.png', {
+                    type: 'image/png',
+                    lastModified: Date.now()
+                });
+            } finally {
+                URL.revokeObjectURL(objectUrl);
+            }
+        };
+
         const buildCropDialog = () => {
             if (cropDialog) {
                 return cropDialog;
@@ -701,6 +858,10 @@
                         </div>
                         <p class="crop-dialog__meta" data-crop-meta></p>
                     </div>
+                    <label class="crop-option" data-crop-bg-option hidden>
+                        <input type="checkbox" data-crop-bg>
+                        <span>Hapus latar belakang logo (transparan)</span>
+                    </label>
                 </div>
                 <div class="crop-dialog__foot">
                     <button type="button" class="btn btn--ghost" data-crop-cancel>Batal</button>
@@ -716,6 +877,8 @@
                 box: $('[data-crop-box]', cropDialog),
                 meta: $('[data-crop-meta]', cropDialog),
                 apply: $('[data-crop-apply]', cropDialog),
+                bgOption: $('[data-crop-bg-option]', cropDialog),
+                bgCheckbox: $('[data-crop-bg]', cropDialog),
                 aspectButtons: $$('[data-crop-aspect]', cropDialog)
             };
 
@@ -1030,7 +1193,12 @@
             const scale = Math.min(1, maxDimension / Math.max(cropWidth, cropHeight));
             const outputWidth = Math.max(1, Math.round(cropWidth * scale));
             const outputHeight = Math.max(1, Math.round(cropHeight * scale));
-            const outputType = state.file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+            const shouldRemoveBackground = Boolean(
+                state.input.hasAttribute('data-crop-remove-bg')
+                && cropElements.bgCheckbox
+                && cropElements.bgCheckbox.checked
+            );
+            const outputType = shouldRemoveBackground || state.file.type === 'image/png' ? 'image/png' : 'image/jpeg';
             const canvas = document.createElement('canvas');
 
             canvas.width = outputWidth;
@@ -1053,6 +1221,10 @@
             context.imageSmoothingQuality = 'high';
             context.drawImage(cropElements.image, sourceX, sourceY, cropWidth, cropHeight, 0, 0, outputWidth, outputHeight);
 
+            if (shouldRemoveBackground) {
+                removeCanvasBackground(canvas, context);
+            }
+
             state.busy = true;
             cropElements.apply.disabled = true;
 
@@ -1070,7 +1242,8 @@
 
                 const extension = outputType === 'image/png' ? 'png' : 'jpg';
                 const baseName = (state.file.name || 'gambar').replace(/\.[^.]+$/, '') || 'gambar';
-                const croppedFile = new File([blob], baseName + '-potong.' + extension, {
+                const suffix = shouldRemoveBackground ? '-transparan' : '-potong';
+                const croppedFile = new File([blob], baseName + suffix + '.' + extension, {
                     type: outputType,
                     lastModified: Date.now()
                 });
@@ -1116,6 +1289,14 @@
             cropDrag = null;
 
             cropElements.apply.disabled = false;
+
+            if (cropElements.bgOption && cropElements.bgCheckbox) {
+                const supportsBackgroundRemoval = input.hasAttribute('data-crop-remove-bg');
+
+                cropElements.bgOption.hidden = !supportsBackgroundRemoval;
+                cropElements.bgCheckbox.checked = false;
+            }
+
             cropElements.aspectButtons.forEach((button) => {
                 button.classList.toggle('is-active', button.dataset.cropAspect === 'free');
             });
@@ -1173,6 +1354,104 @@
 
                 openCropDialog(input, file, snapshot);
             });
+        });
+
+        /* Remove the solid background of a logo (existing or newly selected). */
+        $$('[data-logo-remove-bg]').forEach((button) => {
+            const scope = button.closest('[data-image-scope]') ?? button.closest('form');
+            const input = scope ? $('input[type="file"][data-image-input]', scope) : null;
+            const preview = scope ? $('[data-image-preview]', scope) : null;
+            const status = scope ? $('[data-logo-remove-bg-status]', scope) : null;
+
+            if (!input) {
+                button.hidden = true;
+
+                return;
+            }
+
+            const setStatus = (message, isError) => {
+                if (!status) {
+                    return;
+                }
+
+                status.textContent = message;
+                status.hidden = message === '';
+                status.classList.toggle('logo-bg-actions__status--error', Boolean(isError));
+                status.classList.toggle('logo-bg-actions__status--success', Boolean(message) && ! isError);
+            };
+
+            const syncButtonVisibility = () => {
+                const hasFile = Boolean(input.files && input.files[0]);
+                const hasSavedLogo = Boolean(preview && ! preview.hidden && preview.getAttribute('src'));
+
+                button.hidden = !hasFile && !hasSavedLogo;
+            };
+
+            const fetchAsFile = async (sourceUrl) => {
+                const response = await fetch(sourceUrl, { mode: 'cors', credentials: 'omit' });
+
+                if (! response.ok) {
+                    throw new Error('Logo saat ini tidak bisa diunduh.');
+                }
+
+                const blob = await response.blob();
+                const type = blob.type.startsWith('image/') ? blob.type : 'image/jpeg';
+                const extension = type === 'image/png' ? 'png' : (type === 'image/webp' ? 'webp' : 'jpg');
+
+                return new File([blob], 'logo.' + extension, { type, lastModified: Date.now() });
+            };
+
+            button.addEventListener('click', async () => {
+                if (button.dataset.busy === 'true') {
+                    return;
+                }
+
+                button.dataset.busy = 'true';
+                button.disabled = true;
+                setStatus('Menghapus latar belakang logo...', false);
+
+                try {
+                    let sourceFile = input.files && input.files[0];
+
+                    if (!sourceFile) {
+                        const sourceUrl = preview ? (preview.getAttribute('src') || '') : '';
+
+                        if (!sourceUrl) {
+                            throw new Error('Pilih logo terlebih dahulu.');
+                        }
+
+                        sourceFile = await fetchAsFile(sourceUrl);
+                    }
+
+                    const transparentFile = await createTransparentFile(sourceFile);
+                    const transfer = new DataTransfer();
+
+                    transfer.items.add(transparentFile);
+                    input.files = transfer.files;
+
+                    input.dataset.cropSkip = 'true';
+                    input.dispatchEvent(new Event('change', { bubbles: true }));
+                    delete input.dataset.cropSkip;
+
+                    syncButtonVisibility();
+                    setStatus('Latar belakang dihapus. Klik Simpan konten untuk menerapkan logo transparan.', false);
+                } catch (error) {
+                    setStatus('Gagal menghapus latar belakang: ' + (error instanceof Error ? error.message : 'coba lagi.'), true);
+                } finally {
+                    button.dataset.busy = 'false';
+                    button.disabled = false;
+                }
+            });
+
+            input.addEventListener('change', () => {
+                if (input.dataset.cropSkip !== 'true') {
+                    setStatus('', false);
+                }
+
+                syncButtonVisibility();
+            });
+
+            syncButtonVisibility();
         });
 
         window.addEventListener('resize', () => {

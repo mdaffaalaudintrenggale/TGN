@@ -259,7 +259,7 @@ class AdminContentTest extends TestCase
             ->getContent();
 
         $this->assertStringContainsString('viewBox="0 0 64 64"', $favicon);
-        $this->assertStringContainsString('<rect width="64" height="64" fill="#000000"/>', $favicon);
+        $this->assertStringNotContainsString('fill="#000000"', $favicon);
         $this->assertStringContainsString('preserveAspectRatio="xMidYMid meet"', $favicon);
         $this->assertStringContainsString('data:image/jpeg;base64,', $favicon);
 

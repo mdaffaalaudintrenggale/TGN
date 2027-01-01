@@ -64,7 +64,6 @@ class FaviconController extends Controller
         $encoded = base64_encode($bytes);
 
         return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">'
-            .'<rect width="64" height="64" fill="#000000"/>'
             .'<image href="data:'.$mime.';base64,'.$encoded.'" x="0" y="0" width="64" height="64" preserveAspectRatio="xMidYMid meet"/>'
             .'</svg>';
     }

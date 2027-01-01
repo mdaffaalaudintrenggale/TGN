@@ -1429,7 +1429,7 @@
     margin: 0;
     padding: 0;
     border-radius: 0;
-    background: #000000;
+    background: transparent;
     object-fit: contain;
     object-position: center;
 }
@@ -1813,4 +1813,46 @@
     .crop-dialog__foot .btn {
         flex: 1 1 auto;
     }
+}
+
+/* Logo background removal option in crop dialog and logo upload field */
+.crop-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--color-rule);
+    border-radius: 12px;
+    background: var(--color-paper-3);
+    color: var(--color-ink-2);
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+
+.crop-option[hidden] {
+    display: none;
+}
+
+.crop-option input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--color-ink);
+}
+
+.logo-bg-actions {
+    display: grid;
+    gap: 6px;
+    justify-items: start;
+}
+
+.logo-bg-actions [hidden] {
+    display: none;
+}
+
+.logo-bg-actions__status--success {
+    color: var(--color-ink-2);
+}
+
+.logo-bg-actions__status--error {
+    color: #ffb4b4;
 }

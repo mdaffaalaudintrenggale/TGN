@@ -16,14 +16,14 @@ class VisualEffectsTest extends TestCase
             ->assertOk()
             ->assertSee('data-page-skeleton', false)
             ->assertSee('page-skeleton__card', false)
-            ->assertSee('/css/public.css?v=16', false)
-            ->assertSee('/js/site.js?v=12', false);
+            ->assertSee('/css/public.css?v=17', false)
+            ->assertSee('/js/site.js?v=13', false);
 
         $this->get(route('login'))
             ->assertOk()
             ->assertSee('data-page-skeleton', false)
-            ->assertSee('/css/public.css?v=16', false)
-            ->assertSee('/js/site.js?v=12', false);
+            ->assertSee('/css/public.css?v=17', false)
+            ->assertSee('/js/site.js?v=13', false);
     }
 
     public function test_admin_image_inputs_include_client_side_crop_dialog(): void
@@ -37,8 +37,13 @@ class VisualEffectsTest extends TestCase
         $this->assertStringContainsString('crop-dialog', $script);
         $this->assertStringContainsString('canvas.toBlob', $script);
         $this->assertStringContainsString('DataTransfer', $script);
+        $this->assertStringContainsString('data-crop-remove-bg', $script);
+        $this->assertStringContainsString('removeCanvasBackground', $script);
+        $this->assertStringContainsString('data-logo-remove-bg', $script);
         $this->assertStringContainsString('.crop-dialog {', $adminCss);
         $this->assertStringContainsString('.crop-box {', $adminCss);
+        $this->assertStringContainsString('.crop-option {', $adminCss);
+        $this->assertStringContainsString('.logo-bg-actions {', $adminCss);
         $this->assertStringContainsString('--color-silhouette', $publicCss);
         $this->assertStringContainsString('--color-silhouette', $topography);
 
@@ -46,7 +51,9 @@ class VisualEffectsTest extends TestCase
 
         $this->get(route('admin.content.edit'))
             ->assertOk()
-            ->assertSee('data-image-input data-crop', false);
+            ->assertSee('data-image-input data-crop', false)
+            ->assertSee('data-logo-remove-bg', false)
+            ->assertSee('Hapus latar belakang logo');
 
         $this->get(route('admin.event.create'))
             ->assertOk()

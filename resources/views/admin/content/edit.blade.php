@@ -107,9 +107,14 @@
                         <div class="upload-field__body">
                             <div class="field">
                                 <label for="brand_logo">Logo situs <span class="optional">(opsional)</span></label>
-                                <input id="brand_logo" name="brand[logo]" type="file" accept="image/jpeg,image/png,image/webp" data-image-input data-crop @error('brand.logo') aria-invalid="true" aria-describedby="brand_logo_error" @enderror>
-                                <p class="field-hint">Format JPG, PNG, atau WebP, maksimal 2 MB. Setelah memilih logo, Anda dapat memotongnya sebelum disimpan. Logo tampil utuh mengikuti rasio hasil potongan di header, menu seluler, footer, halaman masuk, dan sidebar panel admin. Bila kosong, situs memakai tanda gelombang bawaan. Berkas baru baru diunggah setelah tombol Simpan diklik; berkas lama dibersihkan otomatis setelah 7 hari.</p>
+                                <input id="brand_logo" name="brand[logo]" type="file" accept="image/jpeg,image/png,image/webp" data-image-input data-crop data-crop-remove-bg @error('brand.logo') aria-invalid="true" aria-describedby="brand_logo_error" @enderror>
+                                <p class="field-hint">Format JPG, PNG, atau WebP, maksimal 2 MB. Setelah memilih logo, Anda dapat memotongnya dan mencentang <strong>Hapus latar belakang logo</strong> di jendela potong agar latar polos menjadi transparan. Untuk logo yang sudah tersimpan, klik tombol <strong>Hapus latar belakang logo</strong> di bawah lalu simpan. Logo tampil utuh mengikuti rasio hasil potongan di header, menu seluler, footer, halaman masuk, dan sidebar panel admin. Bila kosong, situs memakai tanda gelombang bawaan. Berkas baru baru diunggah setelah tombol Simpan diklik; berkas lama dibersihkan otomatis setelah 7 hari.</p>
                                 @error('brand.logo')<p class="field-error" id="brand_logo_error">{{ $message }}</p>@enderror
+
+                                <div class="logo-bg-actions">
+                                    <button type="button" class="btn btn--outline btn--sm" data-logo-remove-bg @if (empty($content['brand']['logo_url'])) hidden @endif>Hapus latar belakang logo</button>
+                                    <p class="field-hint logo-bg-actions__status" data-logo-remove-bg-status role="status" aria-live="polite" hidden></p>
+                                </div>
                             </div>
 
                             @if (! empty($content['brand']['logo_url']))
