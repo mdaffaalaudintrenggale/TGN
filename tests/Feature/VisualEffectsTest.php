@@ -16,13 +16,13 @@ class VisualEffectsTest extends TestCase
             ->assertOk()
             ->assertSee('data-page-skeleton', false)
             ->assertSee('page-skeleton__card', false)
-            ->assertSee('/css/public.css?v=17', false)
+            ->assertSee('/css/public.css?v=18', false)
             ->assertSee('/js/site.js?v=14', false);
 
         $this->get(route('login'))
             ->assertOk()
             ->assertSee('data-page-skeleton', false)
-            ->assertSee('/css/public.css?v=17', false)
+            ->assertSee('/css/public.css?v=18', false)
             ->assertSee('/js/site.js?v=14', false);
     }
 
@@ -46,6 +46,7 @@ class VisualEffectsTest extends TestCase
         $this->assertStringContainsString('.logo-bg-actions {', $adminCss);
         $this->assertStringContainsString('--color-silhouette', $publicCss);
         $this->assertStringContainsString('--color-silhouette', $topography);
+        $this->assertMatchesRegularExpression('/\.gallery-item__zoom\s*\{[^}]*color:\s*#ffffff;/s', $publicCss);
 
         $this->actingAs(User::factory()->admin()->create());
 

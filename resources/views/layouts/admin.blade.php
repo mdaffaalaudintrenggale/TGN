@@ -26,7 +26,7 @@
     <link rel="preload" href="/fonts/gabarito-800-latin-1.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/manrope-500-latin-7.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/fonts/fonts.css">
-    <link rel="stylesheet" href="/css/site.css?v=6">
+    <link rel="stylesheet" href="/css/site.css?v=7">
     <link rel="stylesheet" href="/css/admin.css?v=12">
 </head>
 <body class="admin-body">

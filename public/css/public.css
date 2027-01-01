@@ -3431,7 +3431,7 @@ a.rv-account:hover {
     height: 38px;
     border-radius: var(--radius-pill);
     background: var(--color-overlay);
-    color: var(--color-ink);
+    color: #ffffff;
     opacity: 0;
     transition: opacity var(--dur-short) var(--ease-out);
 }
