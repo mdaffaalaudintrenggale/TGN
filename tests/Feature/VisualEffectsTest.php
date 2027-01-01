@@ -16,13 +16,13 @@ class VisualEffectsTest extends TestCase
             ->assertOk()
             ->assertSee('data-page-skeleton', false)
             ->assertSee('page-skeleton__card', false)
-            ->assertSee('/css/public.css?v=15', false)
+            ->assertSee('/css/public.css?v=16', false)
             ->assertSee('/js/site.js?v=12', false);
 
         $this->get(route('login'))
             ->assertOk()
             ->assertSee('data-page-skeleton', false)
-            ->assertSee('/css/public.css?v=15', false)
+            ->assertSee('/css/public.css?v=16', false)
             ->assertSee('/js/site.js?v=12', false);
     }
 
@@ -100,5 +100,7 @@ class VisualEffectsTest extends TestCase
         $this->assertStringContainsString('data-logo-preview', $script);
         $this->assertStringContainsString('renderLogoPreview', $script);
         $this->assertStringContainsString('brand-logo-scale', $script);
+        $this->assertMatchesRegularExpression('/\.rv-nav__logo\s*\{[^}]*width:\s*calc\(34px \* var\(--brand-logo-scale, 1\)\);[^}]*height:\s*calc\(34px \* var\(--brand-logo-scale, 1\)\);[^}]*border-radius:\s*0;/s', $publicCss);
+        $this->assertMatchesRegularExpression('/\.brand-logo\s*\{[^}]*width:\s*calc\(42px \* var\(--brand-logo-scale, 1\)\);[^}]*height:\s*calc\(42px \* var\(--brand-logo-scale, 1\)\);[^}]*border-radius:\s*0;/s', $siteCss);
     }
 }

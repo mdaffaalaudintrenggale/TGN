@@ -246,12 +246,22 @@ class AdminContentTest extends TestCase
         $this->assertStringStartsWith('/uploads/logo/', (string) $firstLogo);
         $this->assertFileExists($firstPath);
 
-        $faviconTag = '<link rel="icon" href="'.$firstLogo.'" type="image/jpeg">';
+        $faviconTag = '<link rel="icon" href="'.route('favicon', ['v' => substr(sha1((string) $firstLogo), 0, 8)]).'" type="image/svg+xml">';
         $this->get(route('home'))->assertOk()->assertSee($faviconTag, false);
         $this->actingAs($this->admin)->get(route('admin.dashboard'))->assertOk()->assertSee($faviconTag, false);
         auth()->logout();
         $this->app['auth']->forgetGuards();
         $this->get(route('login'))->assertOk()->assertSee($faviconTag, false);
+
+        $favicon = $this->get(route('favicon'))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'image/svg+xml; charset=UTF-8')
+            ->getContent();
+
+        $this->assertStringContainsString('viewBox="0 0 64 64"', $favicon);
+        $this->assertStringContainsString('<rect width="64" height="64" fill="#000000"/>', $favicon);
+        $this->assertStringContainsString('preserveAspectRatio="xMidYMid meet"', $favicon);
+        $this->assertStringContainsString('data:image/jpeg;base64,', $favicon);
 
         $this->actingAs($this->admin)
             ->put(route('admin.content.update'), $this->payload([
@@ -288,6 +298,10 @@ class AdminContentTest extends TestCase
         $this->get(route('home'))
             ->assertOk()
             ->assertSee('<link rel="icon" href="/favicon.svg" type="image/svg+xml">', false);
+
+        $this->get(route('favicon'))
+            ->assertOk()
+            ->assertSee('rx="0"', false);
     }
 
     public function test_admin_can_replace_and_restore_hero_and_about_images(): void
@@ -842,6 +856,17 @@ class AdminContentTest extends TestCase
             ->assertRedirect(route('admin.content.edit'));
 
         $this->assertSame('#33aa88', SiteSettings::all()['appearance']['silhouette_color']);
+    }
+
+    public function test_default_light_theme_accent_uses_bright_pink(): void
+    {
+        $this->assertSame('#fe118f', SiteSettings::themeLightDefaults()['accent']);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('--color-accent: #fe118f;', false)
+            ->assertSee('--color-focus: #fe118f;', false)
+            ->assertDontSee('5136c9', false);
     }
 
     public function test_content_editor_shows_logo_size_control_and_live_preview(): void

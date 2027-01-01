@@ -108,9 +108,9 @@
                                 </div>
 
                                 <div class="field">
-                                    <label for="gender">Gender <span class="optional">(opsional)</span></label>
-                                    <select id="gender" name="gender" @error('gender') aria-invalid="true" aria-describedby="gender_error" @enderror>
-                                        <option value="">Pilih jika ingin mengisi</option>
+                                    <label for="gender">Gender</label>
+                                    <select id="gender" name="gender" required @error('gender') aria-invalid="true" aria-describedby="gender_error" @enderror>
+                                        <option value="" disabled @selected(old('gender') === null || old('gender') === '')>Pilih gender</option>
                                         <option value="Perempuan" @selected(old('gender') === 'Perempuan')>Perempuan</option>
                                         <option value="Laki-laki" @selected(old('gender') === 'Laki-laki')>Laki-laki</option>
                                     </select>
@@ -136,9 +136,9 @@
                                 </div>
 
                                 <div class="field">
-                                    <label for="jersey_size">Ukuran jersey <span class="optional">(opsional)</span></label>
-                                    <select id="jersey_size" name="jersey_size" @error('jersey_size') aria-invalid="true" aria-describedby="jersey_size_error" @enderror>
-                                        <option value="">Belum tahu</option>
+                                    <label for="jersey_size">Ukuran jersey</label>
+                                    <select id="jersey_size" name="jersey_size" required @error('jersey_size') aria-invalid="true" aria-describedby="jersey_size_error" @enderror>
+                                        <option value="" disabled @selected(old('jersey_size') === null || old('jersey_size') === '')>Pilih ukuran jersey</option>
                                         @foreach (['S', 'M', 'L', 'XL', 'XXL', '3XL'] as $size)
                                             <option value="{{ $size }}" @selected(old('jersey_size') === $size)>{{ $size }}</option>
                                         @endforeach

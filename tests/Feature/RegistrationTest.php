@@ -57,7 +57,12 @@ class RegistrationTest extends TestCase
             ->assertSee('Formulir pendaftaran')
             ->assertSee($event->title)
             ->assertSee('5K')
-            ->assertSee('10K');
+            ->assertSee('10K')
+            ->assertSee('name="gender" required', false)
+            ->assertSee('Pilih gender')
+            ->assertSee('name="jersey_size" required', false)
+            ->assertSee('Pilih ukuran jersey')
+            ->assertDontSee('Belum tahu');
     }
 
     public function test_participant_can_register_and_receives_a_private_ticket(): void

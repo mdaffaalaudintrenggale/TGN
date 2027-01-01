@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
 use App\Http\Controllers\Admin\RegistrationController as AdminRegistrationController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\EventController;
+use App\Http\Controllers\FaviconController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\GpxController;
 use App\Http\Controllers\HomeController;
@@ -23,6 +24,7 @@ use App\Http\Controllers\RegistrationController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/favicon', FaviconController::class)->name('favicon');
 Route::get('/rute-beranda.gpx', [GpxController::class, 'home'])->name('home.gpx');
 
 Route::get('/event', [EventController::class, 'index'])->name('events.index');

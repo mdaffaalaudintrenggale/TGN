@@ -1423,12 +1423,15 @@
 .logo-preview__logo {
     flex-shrink: 0;
     display: block;
-    width: auto;
+    width: calc(var(--logo-preview-base, 34px) * var(--brand-logo-scale, 1));
     height: calc(var(--logo-preview-base, 34px) * var(--brand-logo-scale, 1));
-    max-width: min(calc(156px * var(--brand-logo-scale, 1)), 58%);
-    border-radius: 10px;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border-radius: 0;
+    background: #000000;
     object-fit: contain;
-    object-position: left center;
+    object-position: center;
 }
 
 .logo-preview__mark {
@@ -1437,7 +1440,9 @@
     flex-shrink: 0;
     width: calc(var(--logo-preview-base, 34px) * var(--brand-logo-scale, 1));
     height: calc(var(--logo-preview-base, 34px) * var(--brand-logo-scale, 1));
-    border-radius: 10px;
+    margin: 0;
+    padding: 0;
+    border-radius: 0;
     background: #f5f5f5;
     color: #111111;
 }

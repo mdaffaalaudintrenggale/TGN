@@ -634,7 +634,7 @@ class SiteSettings
             'ink_2' => '#3c362f',
             'muted' => '#6b645a',
             'rule' => '#d8cfc2',
-            'accent' => '#5136c9',
+            'accent' => '#fe118f',
             'accent_2' => '#6a4fe0',
             'accent_ink' => '#ffffff',
             'card' => '#ffffff',

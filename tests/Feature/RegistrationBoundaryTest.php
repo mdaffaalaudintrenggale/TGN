@@ -194,7 +194,7 @@ class RegistrationBoundaryTest extends TestCase
         $this->assertRegistrationRejected($event, 'category', ['category' => $sixtyCharacters]);
     }
 
-    public function test_optional_enum_values_accept_known_options_and_reject_others(): void
+    public function test_required_enum_values_accept_known_options_and_reject_others(): void
     {
         $event = $this->openEvent();
 
@@ -206,7 +206,9 @@ class RegistrationBoundaryTest extends TestCase
             $this->assertRegistrationAccepted($event, ['gender' => $gender]);
         }
 
+        $this->assertRegistrationRejected($event, 'jersey_size', ['jersey_size' => '']);
         $this->assertRegistrationRejected($event, 'jersey_size', ['jersey_size' => '4XL']);
+        $this->assertRegistrationRejected($event, 'gender', ['gender' => '']);
         $this->assertRegistrationRejected($event, 'gender', ['gender' => 'lainnya']);
     }
 

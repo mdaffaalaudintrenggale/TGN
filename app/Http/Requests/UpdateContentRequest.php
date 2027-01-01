@@ -165,7 +165,7 @@ class UpdateContentRequest extends FormRequest
             'theme_light.array' => 'Format warna mode cerah tidak valid.',
             'theme_light.*.required_with' => 'Semua warna mode cerah wajib diisi.',
             'theme_light.*.string' => 'Kode warna harus berupa teks heksadesimal.',
-            'theme_light.*.regex' => 'Kode warna harus berformat heksadesimal 6 digit, contoh #5136c9.',
+            'theme_light.*.regex' => 'Kode warna harus berformat heksadesimal 6 digit, contoh #FE118F.',
             '*.image' => 'Berkas harus berupa gambar JPG, PNG, atau WebP.',
             '*.max' => 'Ukuran berkas terlalu besar.',
             '*.url' => 'Alamat tautan harus diawali http:// atau https://.',

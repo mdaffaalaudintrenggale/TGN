@@ -51,7 +51,7 @@ html[data-theme="light"] {
 @foreach ($themeVariables as $themeKey => $themeVariable)
     {{ $themeVariable }}: {{ $safeColor($themeLightColors[$themeKey] ?? null, $themeLightDefaults[$themeKey] ?? '#ffffff') }};
 @endforeach
-    --color-focus: #5136c9;
+    --color-focus: #fe118f;
     --color-field-border: #b9b0a2;
     --color-field-bg: #ffffff;
     --color-card-muted: #5f594f;

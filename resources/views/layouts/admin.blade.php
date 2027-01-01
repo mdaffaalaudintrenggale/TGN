@@ -13,8 +13,8 @@
     <link rel="preload" href="/fonts/gabarito-800-latin-1.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/manrope-500-latin-7.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/fonts/fonts.css">
-    <link rel="stylesheet" href="/css/site.css?v=4">
-    <link rel="stylesheet" href="/css/admin.css?v=7">
+    <link rel="stylesheet" href="/css/site.css?v=5">
+    <link rel="stylesheet" href="/css/admin.css?v=8">
 </head>
 <body class="admin-body">
     <a class="skip-link" href="#konten">Lewati ke konten</a>
