@@ -9,10 +9,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable([
-    'event_id', 'user_id', 'code', 'full_name', 'email', 'phone', 'gender', 'birth_date',
+    'event_id', 'user_id', 'ip_address', 'code', 'full_name', 'email', 'phone', 'gender', 'birth_date',
     'emergency_name', 'emergency_phone', 'jersey_size', 'category', 'notes', 'status',
     'payment_status', 'payment_method', 'payment_reference', 'payment_url', 'payment_proof_url',
-    'paid_at', 'participant_number', 'ticket_email_sent_at',
+    'paid_at', 'participant_number', 'ticket_email_sent_at', 'cancelled_at', 'cancellation_reason',
 ])]
 class Registration extends Model
 {
@@ -90,6 +90,7 @@ class Registration extends Model
             'participant_number' => 'integer',
             'paid_at' => 'datetime',
             'ticket_email_sent_at' => 'datetime',
+            'cancelled_at' => 'datetime',
         ];
     }
 

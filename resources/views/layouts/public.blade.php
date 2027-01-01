@@ -236,7 +236,7 @@
         </div>
     </footer>
 
-    <script src="/js/site.js?v=13" defer></script>
+    <script src="/js/site.js?v=14" defer></script>
     <script src="/js/topography.js?v=3" defer></script>
     @stack('scripts')
 </body>

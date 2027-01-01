@@ -52,7 +52,7 @@ class RegistrationController extends Controller
         }
 
         try {
-            $registration = DB::transaction(function () use ($event, $data, $userId): Registration {
+            $registration = DB::transaction(function () use ($event, $data, $userId, $request): Registration {
                 /** @var Event $locked */
                 $locked = Event::query()
                     ->whereKey($event->id)
@@ -86,6 +86,7 @@ class RegistrationController extends Controller
                 return Registration::query()->create([
                     'event_id' => $locked->id,
                     'user_id' => $userId,
+                    'ip_address' => $request->ip(),
                     'code' => $this->registrationCode->generate(),
                     'full_name' => $data['full_name'],
                     'email' => $data['email'],

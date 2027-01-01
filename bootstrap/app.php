@@ -3,6 +3,7 @@
 use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\EnsureMember;
 use App\Http\Middleware\PurgePendingUploads;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -21,7 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'member' => EnsureMember::class,
         ]);
 
-        $middleware->web(append: [PurgePendingUploads::class]);
+        $middleware->web(append: [PurgePendingUploads::class, SecurityHeaders::class]);
 
         $middleware->validateCsrfTokens(except: [
             'pembayaran/webhook/midtrans',

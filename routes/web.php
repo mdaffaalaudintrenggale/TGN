@@ -9,6 +9,8 @@ use App\Http\Controllers\Admin\GalleryController as AdminGalleryController;
 use App\Http\Controllers\Admin\MemberController as AdminMemberController;
 use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
 use App\Http\Controllers\Admin\RegistrationController as AdminRegistrationController;
+use App\Http\Controllers\Admin\TicketCancellationController;
+use App\Http\Controllers\Admin\TwoFactorController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\FaviconController;
@@ -52,6 +54,10 @@ Route::get('/masuk', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/masuk', [AuthController::class, 'login'])
     ->middleware('throttle:admin-login')
     ->name('login.store');
+Route::get('/masuk/mfa', [AuthController::class, 'showMfaChallenge'])->name('login.mfa');
+Route::post('/masuk/mfa', [AuthController::class, 'verifyMfaChallenge'])
+    ->middleware('throttle:admin-mfa')
+    ->name('login.mfa.verify');
 Route::post('/keluar', [AuthController::class, 'logout'])->name('logout');
 
 Route::prefix('panel')->name('member.')->group(function (): void {
@@ -88,6 +94,9 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function (): 
     Route::post('pendaftar/{registration}/verifikasi', [AdminRegistrationController::class, 'verifyPayment'])->name('registrations.verify');
     Route::delete('pendaftar/{registration}', [AdminRegistrationController::class, 'destroy'])->name('registrations.destroy');
 
+    Route::get('pembatalan', [TicketCancellationController::class, 'index'])->name('cancellations.index');
+    Route::post('pembatalan', [TicketCancellationController::class, 'cancel'])->name('cancellations.cancel');
+
     Route::get('pembayaran', [AdminPaymentController::class, 'edit'])->name('payments.edit');
     Route::put('pembayaran', [AdminPaymentController::class, 'update'])->name('payments.update');
 
@@ -112,4 +121,7 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function (): 
 
     Route::get('akun', [AccountController::class, 'edit'])->name('account.edit');
     Route::put('akun', [AccountController::class, 'update'])->name('account.update');
+    Route::post('akun/mfa/aktifkan', [TwoFactorController::class, 'setup'])->name('mfa.setup');
+    Route::post('akun/mfa/konfirmasi', [TwoFactorController::class, 'confirm'])->name('mfa.confirm');
+    Route::post('akun/mfa/nonaktifkan', [TwoFactorController::class, 'disable'])->name('mfa.disable');
 });

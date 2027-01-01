@@ -115,4 +115,77 @@
             <p class="panel__note">Gunakan kata sandi yang kuat dan tidak dipakai di layanan lain. Setelah mengganti email, gunakan email baru untuk masuk berikutnya.</p>
         </aside>
     </div>
+
+    <section class="panel tile mfa-panel" id="mfa">
+        <div class="panel__head">
+            <div>
+                <h2>Verifikasi dua langkah (MFA)</h2>
+                <p class="panel__meta">Lindungi akun pengelola dengan kode 6 digit dari aplikasi autentikator.</p>
+            </div>
+            <span class="tag {{ $user->hasMfaEnabled() ? 'tag--open' : 'tag--muted' }}">{{ $user->hasMfaEnabled() ? 'MFA aktif' : ($mfaSecret ? 'Menunggu konfirmasi' : 'MFA nonaktif') }}</span>
+        </div>
+
+        @if (session('mfa_recovery_codes'))
+            <div class="mfa-recovery">
+                <p><strong>Simpan kode pemulihan ini sekarang.</strong> Kode ini hanya ditampilkan sekali dan masing-masing bisa dipakai satu kali bila aplikasi autentikator hilang.</p>
+                <ul>
+                    @foreach (session('mfa_recovery_codes') as $recoveryCode)
+                        <li><code>{{ $recoveryCode }}</code></li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        @if ($user->hasMfaEnabled())
+            <p class="panel__note">MFA aktif sejak {{ $user->two_factor_confirmed_at?->locale('id')->translatedFormat('j F Y, H.i') ?? '-' }}. Saat masuk, Anda akan diminta kode autentikator atau kode pemulihan. Sisa kode pemulihan: {{ count($user->two_factor_recovery_codes ?? []) }}.</p>
+
+            <form method="POST" action="{{ route('admin.mfa.disable') }}" class="admin-form mfa-form">
+                @csrf
+                <div class="field">
+                    <label for="mfa_disable_password">Kata sandi saat ini untuk menonaktifkan MFA</label>
+                    <div class="password-field">
+                        <input id="mfa_disable_password" name="current_password" type="password" autocomplete="current-password" required @error('current_password') aria-invalid="true" aria-describedby="mfa_disable_password_error" @enderror>
+                        <x-password-toggle target="mfa_disable_password" />
+                    </div>
+                    @error('current_password')<p class="field-error" id="mfa_disable_password_error">{{ $message }}</p>@enderror
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn--outline btn--sm">Nonaktifkan MFA</button>
+                </div>
+            </form>
+        @elseif ($mfaSecret && $mfaQrSvg)
+            <div class="mfa-setup">
+                <div class="mfa-setup__qr" aria-label="Kode QR autentikator">
+                    {!! $mfaQrSvg !!}
+                </div>
+                <div class="mfa-setup__body">
+                    <p>1. Pindai kode QR dengan aplikasi autentikator.</p>
+                    <p>2. Atau masukkan kunci rahasia ini secara manual:</p>
+                    <p class="mfa-secret"><code>{{ $mfaSecret }}</code></p>
+                    <p>3. Masukkan kode 6 digit yang muncul di aplikasi untuk mengonfirmasi.</p>
+
+                    <form method="POST" action="{{ route('admin.mfa.confirm') }}" class="admin-form mfa-form">
+                        @csrf
+                        <div class="field">
+                            <label for="mfa_code">Kode 6 digit</label>
+                            <input id="mfa_code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" required maxlength="6" pattern="[0-9]{6}" placeholder="123456" @error('code') aria-invalid="true" aria-describedby="mfa_code_error" @enderror>
+                            @error('code')<p class="field-error" id="mfa_code_error">{{ $message }}</p>@enderror
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn--primary btn--sm">Aktifkan MFA</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        @else
+            <p class="panel__note">MFA belum aktif. Aktifkan untuk menambah lapisan keamanan saat masuk ke panel admin. Anda memerlukan aplikasi autentikator di ponsel.</p>
+            <form method="POST" action="{{ route('admin.mfa.setup') }}" class="form-actions">
+                @csrf
+                <button type="submit" class="btn btn--primary btn--sm">
+                    <x-icon name="shield" width="17" height="17" />
+                    Aktifkan MFA
+                </button>
+            </form>
+        @endif
+    </section>
 @endsection

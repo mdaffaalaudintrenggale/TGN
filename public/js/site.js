@@ -328,9 +328,10 @@
         start();
     });
 
-    /* Public dark/light mode toggle, remembered per browser. */
+    /* Dark/light mode toggle, remembered per browser (separate key for admin). */
     const themeMeta = $('meta[name="theme-color"]');
-    const themeStorageKey = 'gelombang-theme';
+    const adminBody = Boolean(document.body && document.body.classList.contains('admin-body'));
+    const themeStorageKey = adminBody ? 'gelombang-admin-theme' : 'gelombang-theme';
     const currentTheme = () => (root.dataset.theme === 'light' ? 'light' : 'dark');
     const themeCopy = {
         toLight: root.dataset.themeToLight || 'Ganti ke mode cerah',
@@ -415,10 +416,33 @@
         });
     }
 
-    /* Admin sidebar drawer. */
+    /* Admin sidebar: hover-collapsed rail, pin toggle, and mobile drawer. */
     const sidebar = $('#admin-sidebar');
     const navToggle = $('[data-admin-nav-toggle]');
     const navBackdrop = $('[data-admin-nav-close]');
+    const sidebarPin = $('[data-admin-sidebar-pin]');
+    const sidebarPinStorageKey = 'gelombang-admin-sidebar-pinned';
+
+    if (sidebarPin) {
+        const applySidebarPin = (pinned, persist = true) => {
+            root.dataset.adminSidebarPinned = pinned ? 'true' : 'false';
+            sidebarPin.setAttribute('aria-pressed', pinned ? 'true' : 'false');
+            sidebarPin.setAttribute('aria-label', pinned ? 'Lepas sematan sidebar' : 'Sematkan sidebar');
+            sidebarPin.setAttribute('title', pinned ? 'Lepas sematan sidebar' : 'Sematkan sidebar agar selalu terbuka');
+
+            if (persist) {
+                try {
+                    window.localStorage.setItem(sidebarPinStorageKey, pinned ? 'true' : 'false');
+                } catch (error) {}
+            }
+        };
+
+        applySidebarPin(root.dataset.adminSidebarPinned === 'true', false);
+
+        sidebarPin.addEventListener('click', () => {
+            applySidebarPin(root.dataset.adminSidebarPinned !== 'true');
+        });
+    }
 
     if (sidebar && navToggle) {
         const setNavOpen = (open) => {

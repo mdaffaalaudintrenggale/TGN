@@ -51,7 +51,17 @@ class RegistrationController extends Controller
             return back()->with('success', 'Pembayaran '.$registration->full_name.' dikonfirmasi. Nomor peserta '.$registration->participantNumberLabel().' sudah terbit dan tiket dikirim ke email.');
         }
 
-        $registration->update(['status' => $validated['status']]);
+        $attributes = ['status' => $validated['status']];
+
+        if ($validated['status'] === Registration::STATUS_CANCELLED) {
+            $attributes['cancelled_at'] = $registration->cancelled_at ?? now();
+            $attributes['cancellation_reason'] = $registration->cancellation_reason ?: 'Dibatalkan lewat daftar pendaftar.';
+        } else {
+            $attributes['cancelled_at'] = null;
+            $attributes['cancellation_reason'] = null;
+        }
+
+        $registration->update($attributes);
 
         return back()->with('success', 'Status '.$registration->full_name.' diubah menjadi '.strtolower($registration->statusLabel()).'.');
     }
@@ -99,7 +109,8 @@ class RegistrationController extends Controller
                 'Kode tiket', 'Event', 'Tanggal event', 'Nama lengkap', 'Email', 'WhatsApp',
                 'Gender', 'Tanggal lahir', 'Kontak darurat', 'Telepon darurat', 'Ukuran jersey',
                 'Kategori', 'Catatan', 'Status', 'Status pembayaran', 'Metode pembayaran',
-                'Nomor peserta', 'Waktu bayar', 'Email tiket terkirim', 'Waktu daftar',
+                'Nomor peserta', 'Waktu bayar', 'Email tiket terkirim', 'ID pendaftaran', 'IP pendaftar',
+                'Waktu batal', 'Alasan batal', 'Waktu daftar',
             ], ',', '"', '');
 
             foreach ($registrations as $registration) {
@@ -123,6 +134,10 @@ class RegistrationController extends Controller
                     $registration->participantNumberLabel() ?? '',
                     $registration->paid_at?->format('Y-m-d H:i') ?? '',
                     $registration->ticket_email_sent_at?->format('Y-m-d H:i') ?? '',
+                    $registration->id,
+                    $registration->ip_address ?? '',
+                    $registration->cancelled_at?->format('Y-m-d H:i') ?? '',
+                    $this->csvSafe($registration->cancellation_reason ?? ''),
                     $registration->created_at?->format('Y-m-d H:i') ?? '',
                 ], ',', '"', '');
             }
@@ -167,7 +182,8 @@ class RegistrationController extends Controller
                     $inner->whereLike('full_name', $term)
                         ->orWhereLike('email', $term)
                         ->orWhereLike('code', $term)
-                        ->orWhereLike('phone', $term);
+                        ->orWhereLike('phone', $term)
+                        ->orWhereLike('ip_address', $term);
                 });
             });
     }

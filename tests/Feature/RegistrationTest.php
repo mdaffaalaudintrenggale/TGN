@@ -83,6 +83,7 @@ class RegistrationTest extends TestCase
         $this->assertSame('raka.pratama@example.com', $registration->email);
         $this->assertSame('081298765432', $registration->phone);
         $this->assertSame('081311112222', $registration->emergency_phone);
+        $this->assertSame('127.0.0.1', $registration->ip_address);
         $this->assertTrue($registration->event->is($event));
 
         $this->get(route('registrations.ticket', $registration->code))

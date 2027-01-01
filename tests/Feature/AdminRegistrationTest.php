@@ -106,6 +106,98 @@ class AdminRegistrationTest extends TestCase
         $this->assertSame(Registration::STATUS_PENDING, $registration->refresh()->status);
     }
 
+    public function test_admin_can_cancel_tickets_by_id_and_by_ip_with_reason(): void
+    {
+        $event = Event::factory()->create(['title' => 'Event Pembatalan']);
+        $byId = Registration::factory()->for($event)->create([
+            'code' => 'GR-CANCEL',
+            'full_name' => 'Peserta ID',
+            'ip_address' => '198.51.100.7',
+        ]);
+        $sameIpPending = Registration::factory()->for($event)->create([
+            'code' => 'GR-IP0001',
+            'full_name' => 'Peserta IP Satu',
+            'ip_address' => '203.0.113.9',
+        ]);
+        $sameIpConfirmed = Registration::factory()->for($event)->confirmed()->create([
+            'code' => 'GR-IP0002',
+            'full_name' => 'Peserta IP Dua',
+            'ip_address' => '203.0.113.9',
+        ]);
+        $sameIpAttended = Registration::factory()->for($event)->attended()->create([
+            'code' => 'GR-IP0003',
+            'full_name' => 'Peserta Hadir',
+            'ip_address' => '203.0.113.9',
+        ]);
+        $otherIp = Registration::factory()->for($event)->create([
+            'code' => 'GR-OTHER1',
+            'full_name' => 'Peserta Lain',
+            'ip_address' => '192.0.2.4',
+        ]);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.cancellations.index'))
+            ->assertOk()
+            ->assertSee('Pembatalan tiket')
+            ->assertSee('Batalkan tiket')
+            ->assertSee('name="_token"', false);
+
+        $this->actingAs($this->admin)
+            ->from(route('admin.cancellations.index'))
+            ->post(route('admin.cancellations.cancel'), [
+                'mode' => 'id',
+                'identifier' => (string) $byId->id,
+                'reason' => 'Duplikat pendaftaran',
+            ])
+            ->assertRedirect(route('admin.cancellations.index'))
+            ->assertSessionHas('success');
+
+        $byId->refresh();
+        $this->assertSame(Registration::STATUS_CANCELLED, $byId->status);
+        $this->assertNotNull($byId->cancelled_at);
+        $this->assertSame('Duplikat pendaftaran', $byId->cancellation_reason);
+
+        $this->actingAs($this->admin)
+            ->from(route('admin.cancellations.index'))
+            ->post(route('admin.cancellations.cancel'), [
+                'mode' => 'ip',
+                'identifier' => '203.0.113.9',
+                'reason' => 'Penyalahgunaan IP',
+            ])
+            ->assertRedirect(route('admin.cancellations.index'))
+            ->assertSessionHas('success');
+
+        $this->assertSame(Registration::STATUS_CANCELLED, $sameIpPending->refresh()->status);
+        $this->assertSame(Registration::STATUS_CANCELLED, $sameIpConfirmed->refresh()->status);
+        $this->assertSame(Registration::STATUS_ATTENDED, $sameIpAttended->refresh()->status);
+        $this->assertNotSame(Registration::STATUS_CANCELLED, $otherIp->refresh()->status);
+        $this->assertSame('Penyalahgunaan IP', $sameIpPending->cancellation_reason);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.cancellations.index', ['q' => 'GR-IP0001']))
+            ->assertOk()
+            ->assertSee('Peserta IP Satu')
+            ->assertSee('203.0.113.9');
+
+        $this->actingAs($this->admin)
+            ->from(route('admin.cancellations.index'))
+            ->post(route('admin.cancellations.cancel'), [
+                'mode' => 'ip',
+                'identifier' => 'bukan-ip',
+            ])
+            ->assertRedirect(route('admin.cancellations.index'))
+            ->assertSessionHasErrors('identifier');
+
+        $this->actingAs($this->admin)
+            ->from(route('admin.cancellations.index'))
+            ->post(route('admin.cancellations.cancel'), [
+                'mode' => 'id',
+                'identifier' => '999999',
+            ])
+            ->assertRedirect(route('admin.cancellations.index'))
+            ->assertSessionHasErrors('identifier');
+    }
+
     public function test_admin_can_delete_a_registration(): void
     {
         $registration = Registration::factory()->create(['full_name' => 'Peserta Dihapus']);

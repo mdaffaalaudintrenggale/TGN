@@ -2,6 +2,25 @@
 
 <svg {{ $attributes->merge(['class' => 'icon', 'width' => '20', 'height' => '20', 'viewBox' => '0 0 24 24', 'fill' => 'none', 'stroke' => 'currentColor', 'stroke-width' => '2', 'stroke-linecap' => 'round', 'stroke-linejoin' => 'round', 'aria-hidden' => 'true', 'focusable' => 'false']) }}>
     @switch($name)
+        @case('pin')
+            <path d="M9 3h6l-1 6 3 3v2H7v-2l3-3-1-6z" />
+            <path d="M12 14v7" />
+            @break
+        @case('ban')
+            <circle cx="12" cy="12" r="9" />
+            <path d="M5.6 5.6l12.8 12.8" />
+            @break
+        @case('trending-up')
+            <path d="M3 17l6-6 4 4 8-8" />
+            <path d="M15 7h6v6" />
+            @break
+        @case('activity')
+            <path d="M3 12h4l2.5-7 5 14 2.5-7H21" />
+            @break
+        @case('shield')
+            <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z" />
+            <path d="M9 12l2 2 4-4" />
+            @break
         @case('menu')
             <path d="M4 7h16M4 12h16M4 17h16" />
             @break

@@ -45,6 +45,12 @@ class PaymentController extends Controller
                 ->with('success', 'Pembayaran sudah dikonfirmasi. Tiket Anda siap.');
         }
 
+        if (! $registration->isActive() || $registration->status === Registration::STATUS_ATTENDED) {
+            return redirect()
+                ->route('registrations.ticket', $registration->code)
+                ->with('error', 'Tiket ini sudah tidak aktif. Bukti pembayaran tidak dapat dikirim.');
+        }
+
         $request->validate([
             'proof' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ], [
@@ -84,6 +90,12 @@ class PaymentController extends Controller
 
         if ($registration->isPaid()) {
             return redirect()->route('registrations.ticket', $registration->code);
+        }
+
+        if (! $registration->isActive() || $registration->status === Registration::STATUS_ATTENDED) {
+            return redirect()
+                ->route('registrations.ticket', $registration->code)
+                ->with('error', 'Tiket ini sudah tidak aktif. Pembayaran tidak dapat dilanjutkan.');
         }
 
         if (! $this->payments->midtransEnabled()) {

@@ -125,6 +125,8 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('admin-login', fn (Request $request): Limit => Limit::perMinute(8)->by($request->ip()));
 
+        RateLimiter::for('admin-mfa', fn (Request $request): Limit => Limit::perMinute(6)->by('mfa:'.$request->ip()));
+
         RateLimiter::for('member-login', fn (Request $request): Limit => Limit::perMinute(8)->by($request->ip()));
 
         RateLimiter::for('member-register', fn (Request $request): Limit => Limit::perMinute(6)->by($request->ip()));

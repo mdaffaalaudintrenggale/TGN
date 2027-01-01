@@ -10,6 +10,10 @@
             <p>Periksa data pelari, ubah status konfirmasi, dan ekspor daftar untuk kebutuhan race pack.</p>
         </div>
         <div class="admin-page-head__actions">
+            <a class="btn btn--outline" href="{{ route('admin.cancellations.index') }}">
+                <x-icon name="ban" width="18" height="18" />
+                Pembatalan tiket
+            </a>
             <a class="btn btn--primary" href="{{ route('admin.registrations.export', array_filter($filters, fn ($value) => $value !== '')) }}">
                 <x-icon name="download" width="18" height="18" />
                 Ekspor CSV
@@ -94,6 +98,7 @@
                                 <td>
                                     <span class="table-strong">{{ $registration->full_name }}</span>
                                     <span class="table-sub">{{ $registration->email }}</span>
+                                    <span class="table-sub">IP: {{ $registration->ip_address ?? '-' }}</span>
                                     <span class="table-sub">Darurat: {{ $registration->emergency_name }}, {{ $registration->emergency_phone }}</span>
                                     @if ($registration->notes)
                                         <span class="table-sub">Catatan: {{ $registration->notes }}</span>

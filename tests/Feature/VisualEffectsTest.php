@@ -17,13 +17,13 @@ class VisualEffectsTest extends TestCase
             ->assertSee('data-page-skeleton', false)
             ->assertSee('page-skeleton__card', false)
             ->assertSee('/css/public.css?v=17', false)
-            ->assertSee('/js/site.js?v=13', false);
+            ->assertSee('/js/site.js?v=14', false);
 
         $this->get(route('login'))
             ->assertOk()
             ->assertSee('data-page-skeleton', false)
             ->assertSee('/css/public.css?v=17', false)
-            ->assertSee('/js/site.js?v=13', false);
+            ->assertSee('/js/site.js?v=14', false);
     }
 
     public function test_admin_image_inputs_include_client_side_crop_dialog(): void
