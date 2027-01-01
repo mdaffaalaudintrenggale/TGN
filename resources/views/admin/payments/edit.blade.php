@@ -3,6 +3,13 @@
 @section('title', 'Pembayaran')
 @section('heading', 'Pembayaran')
 
+@section('header_actions')
+    <button type="submit" form="paymentForm" class="btn btn--primary admin-topbar__save">
+        <x-icon name="check" width="16" height="16" />
+        Simpan pengaturan pembayaran
+    </button>
+@endsection
+
 @php
     $hasOld = session()->hasOldInput();
     $qrisUrl = $payment['qris_image_url'] ?? null;
@@ -43,13 +50,9 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('admin.payments.update') }}" enctype="multipart/form-data" class="admin-form">
+    <form id="paymentForm" method="POST" action="{{ route('admin.payments.update') }}" enctype="multipart/form-data" class="admin-form">
         @csrf
         @method('PUT')
-
-        <x-admin-form-actions :cancel-url="route('admin.dashboard')" sticky>
-            Simpan pengaturan pembayaran
-        </x-admin-form-actions>
 
         <section class="panel tile">
             <div class="panel__head">
@@ -164,10 +167,5 @@
                 </div>
             </div>
         </section>
-
-        <div class="form-actions form-actions--admin">
-            <button type="submit" class="btn btn--primary btn--lg">Simpan pengaturan pembayaran</button>
-            <a class="btn btn--outline btn--lg" href="{{ route('admin.dashboard') }}">Batal</a>
-        </div>
     </form>
 @endsection

@@ -3,6 +3,13 @@
 @section('title', 'Edit Foto')
 @section('heading', 'Edit foto')
 
+@section('header_actions')
+    <button type="submit" form="galleryEditForm" class="btn btn--primary admin-topbar__save">
+        <x-icon name="check" width="16" height="16" />
+        Simpan perubahan
+    </button>
+@endsection
+
 @php
     $wasSubmitted = session()->hasOldInput();
 @endphp
@@ -58,13 +65,9 @@
                 <h2>Detail foto</h2>
             </div>
 
-            <form method="POST" action="{{ route('admin.gallery.update', $photo) }}" enctype="multipart/form-data" class="form">
+            <form id="galleryEditForm" method="POST" action="{{ route('admin.gallery.update', $photo) }}" enctype="multipart/form-data" class="form">
                 @csrf
                 @method('PATCH')
-
-                <x-admin-form-actions :cancel-url="route('admin.gallery.index')" sticky>
-                    Simpan perubahan
-                </x-admin-form-actions>
 
                 <div class="field">
                     <label for="title">Judul foto</label>
@@ -139,11 +142,6 @@
                     <input type="checkbox" name="featured" value="1" @checked($wasSubmitted ? (bool) old('featured') : $photo->featured)>
                     <span>Tampilkan sebagai foto unggulan di beranda</span>
                 </label>
-
-                <div class="form-actions">
-                    <button type="submit" class="btn btn--primary btn--lg">Simpan perubahan</button>
-                    <a class="btn btn--outline btn--lg" href="{{ route('admin.gallery.index') }}">Batal</a>
-                </div>
             </form>
         </section>
     </div>

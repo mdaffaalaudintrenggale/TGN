@@ -3,6 +3,13 @@
 @section('title', 'Konten Situs')
 @section('heading', 'Konten situs')
 
+@section('header_actions')
+    <button type="submit" form="contentForm" class="btn btn--primary admin-topbar__save">
+        <x-icon name="check" width="16" height="16" />
+        Simpan konten situs
+    </button>
+@endsection
+
 @php
     $hasOld = session()->hasOldInput();
 
@@ -67,13 +74,9 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('admin.content.update') }}" enctype="multipart/form-data" class="admin-form">
+    <form id="contentForm" method="POST" action="{{ route('admin.content.update') }}" enctype="multipart/form-data" class="admin-form">
         @csrf
         @method('PUT')
-
-        <x-admin-form-actions :cancel-url="route('admin.dashboard')" sticky>
-            Simpan konten situs
-        </x-admin-form-actions>
 
         <section class="panel tile">
             <div class="panel__head">
@@ -833,10 +836,5 @@
                 </div>
             </div>
         </section>
-
-        <div class="form-actions form-actions--admin">
-            <button type="submit" class="btn btn--primary btn--lg">Simpan konten situs</button>
-            <a class="btn btn--outline btn--lg" href="{{ route('admin.dashboard') }}">Batal</a>
-        </div>
     </form>
 @endsection

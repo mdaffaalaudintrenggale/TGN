@@ -3,6 +3,13 @@
 @section('title', 'Galeri')
 @section('heading', 'Galeri')
 
+@section('header_actions')
+    <button type="submit" form="galleryUploadForm" class="btn btn--primary admin-topbar__save">
+        <x-icon name="plus" width="16" height="16" />
+        Unggah foto
+    </button>
+@endsection
+
 @section('content')
     <div class="admin-page-head">
         <div>
@@ -27,12 +34,8 @@
                 </div>
             @endif
 
-            <form method="POST" action="{{ route('admin.gallery.store') }}" enctype="multipart/form-data" class="form">
+            <form id="galleryUploadForm" method="POST" action="{{ route('admin.gallery.store') }}" enctype="multipart/form-data" class="form">
                 @csrf
-
-                <x-admin-form-actions icon="plus" sticky>
-                    Unggah foto
-                </x-admin-form-actions>
 
                 <div class="field">
                     <label for="title">Judul foto</label>
@@ -111,11 +114,6 @@
                     <input type="checkbox" name="featured" value="1" @checked(old('featured'))>
                     <span>Tampilkan sebagai foto unggulan di beranda</span>
                 </label>
-
-                <button type="submit" class="btn btn--primary btn--block">
-                    <x-icon name="plus" width="18" height="18" />
-                    Unggah foto
-                </button>
             </form>
         </section>
 

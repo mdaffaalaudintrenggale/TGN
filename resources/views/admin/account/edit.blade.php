@@ -3,6 +3,13 @@
 @section('title', 'Akun')
 @section('heading', 'Akun')
 
+@section('header_actions')
+    <button type="submit" form="accountForm" class="btn btn--primary admin-topbar__save">
+        <x-icon name="check" width="16" height="16" />
+        Simpan perubahan akun
+    </button>
+@endsection
+
 @section('content')
     <div class="admin-page-head">
         <div>
@@ -27,13 +34,9 @@
                 </div>
             @endif
 
-            <form method="POST" action="{{ route('admin.account.update') }}" class="form">
+            <form id="accountForm" method="POST" action="{{ route('admin.account.update') }}" class="form">
                 @csrf
                 @method('PUT')
-
-                <x-admin-form-actions sticky>
-                    Simpan perubahan akun
-                </x-admin-form-actions>
 
                 <div class="form-row">
                     <div class="field">
@@ -80,10 +83,6 @@
                             <x-password-toggle target="password_confirmation" />
                         </div>
                     </div>
-                </div>
-
-                <div class="form-actions">
-                    <button type="submit" class="btn btn--primary btn--lg">Simpan perubahan akun</button>
                 </div>
             </form>
         </section>

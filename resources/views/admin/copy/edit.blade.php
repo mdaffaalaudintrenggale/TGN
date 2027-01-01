@@ -3,6 +3,13 @@
 @section('title', 'Teks Halaman')
 @section('heading', 'Teks halaman')
 
+@section('header_actions')
+    <button type="submit" form="copyForm" class="btn btn--primary admin-topbar__save">
+        <x-icon name="check" width="16" height="16" />
+        Simpan teks halaman
+    </button>
+@endsection
+
 @php
     $copy = $content['copy'] ?? \App\Support\SiteSettings::copyDefaults();
 @endphp
@@ -51,14 +58,10 @@
         </form>
     </nav>
 
-    <form method="POST" action="{{ route('admin.copy.update') }}" class="admin-form">
+    <form id="copyForm" method="POST" action="{{ route('admin.copy.update') }}" class="admin-form">
         @csrf
         @method('PUT')
         <input type="hidden" name="halaman" value="{{ $activeGroup }}">
-
-        <x-admin-form-actions :cancel-url="route('admin.dashboard')" sticky>
-            Simpan teks halaman
-        </x-admin-form-actions>
 
         <section class="panel tile" id="teks-{{ $activeGroup }}">
             <div class="panel__head">
@@ -93,10 +96,5 @@
                 @endforeach
             </div>
         </section>
-
-        <div class="form-actions form-actions--admin">
-            <button type="submit" class="btn btn--primary btn--lg">Simpan teks halaman</button>
-            <a class="btn btn--outline btn--lg" href="{{ route('admin.dashboard') }}">Batal</a>
-        </div>
     </form>
 @endsection

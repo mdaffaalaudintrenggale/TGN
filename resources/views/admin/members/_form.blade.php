@@ -25,15 +25,11 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ $isEdit ? route('admin.members.update', $member) : route('admin.members.store') }}" class="member-form">
+    <form id="memberForm" method="POST" action="{{ $isEdit ? route('admin.members.update', $member) : route('admin.members.store') }}" class="member-form">
         @csrf
         @if ($isEdit)
             @method('PUT')
         @endif
-
-        <x-admin-form-actions :cancel-url="route('admin.members.index')" sticky>
-            {{ $isEdit ? 'Simpan perubahan' : 'Simpan anggota' }}
-        </x-admin-form-actions>
 
         <section class="panel tile">
             <div class="panel__head">
@@ -96,12 +92,5 @@
                 <p class="member-form__note">Biarkan <strong>kata sandi baru</strong> dan konfirmasinya kosong bila anggota tidak perlu mengganti kata sandi. Anggota tidak bisa mengubah email dan kata sandinya sendiri lewat panel; perubahan dari sini langsung berlaku saat berikutnya masuk.</p>
             @endif
         </section>
-
-        <div class="form-actions form-actions--admin">
-            <button type="submit" class="btn btn--primary btn--lg">
-                {{ $isEdit ? 'Simpan perubahan' : 'Simpan anggota' }}
-            </button>
-            <a class="btn btn--outline btn--lg" href="{{ route('admin.members.index') }}">Batal</a>
-        </div>
     </form>
 @endsection

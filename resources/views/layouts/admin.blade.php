@@ -27,7 +27,7 @@
     <link rel="preload" href="/fonts/manrope-500-latin-7.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/fonts/fonts.css">
     <link rel="stylesheet" href="/css/site.css?v=6">
-    <link rel="stylesheet" href="/css/admin.css?v=11">
+    <link rel="stylesheet" href="/css/admin.css?v=12">
 </head>
 <body class="admin-body">
     <a class="skip-link" href="#konten">Lewati ke konten</a>
@@ -123,6 +123,7 @@
                     <span class="admin-topbar__title-text">@yield('heading', 'Ringkasan')</span>
                 </div>
                 <div class="admin-topbar__actions">
+                    @yield('header_actions')
                     <button type="button" class="admin-icon-btn admin-pin-toggle" data-admin-sidebar-pin aria-pressed="false" aria-label="Sematkan sidebar" title="Sematkan sidebar agar selalu terbuka">
                         <x-icon name="pin" width="18" height="18" />
                     </button>

@@ -3,6 +3,13 @@
 @section('title', $event->exists ? 'Edit Event' : 'Tambah Event')
 @section('heading', $event->exists ? 'Edit event' : 'Tambah event')
 
+@section('header_actions')
+    <button type="submit" form="eventForm" class="btn btn--primary admin-topbar__save">
+        <x-icon name="check" width="16" height="16" />
+        {{ $event->exists ? 'Simpan perubahan' : 'Simpan event' }}
+    </button>
+@endsection
+
 @php
     $isEdit = $event->exists;
     $wasSubmitted = session()->hasOldInput();
@@ -37,15 +44,11 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ $isEdit ? route('admin.event.update', $event) : route('admin.event.store') }}" enctype="multipart/form-data" class="admin-form">
+    <form id="eventForm" method="POST" action="{{ $isEdit ? route('admin.event.update', $event) : route('admin.event.store') }}" enctype="multipart/form-data" class="admin-form">
         @csrf
         @if ($isEdit)
             @method('PUT')
         @endif
-
-        <x-admin-form-actions :cancel-url="route('admin.event.index')" sticky>
-            {{ $isEdit ? 'Simpan perubahan' : 'Simpan event' }}
-        </x-admin-form-actions>
 
         <section class="panel tile">
             <div class="panel__head">
@@ -290,12 +293,5 @@
                 </div>
             </div>
         </section>
-
-        <div class="form-actions form-actions--admin">
-            <button type="submit" class="btn btn--primary btn--lg">
-                {{ $isEdit ? 'Simpan perubahan' : 'Simpan event' }}
-            </button>
-            <a class="btn btn--outline btn--lg" href="{{ route('admin.event.index') }}">Batal</a>
-        </div>
     </form>
 @endsection

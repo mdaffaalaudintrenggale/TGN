@@ -3340,3 +3340,115 @@ html[data-theme="light"] .admin-theme-toggle__sun {
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+/* Clean dashboard: no visible scrollbars */
+html,
+body.admin-body {
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+    overflow-x: clip;
+}
+
+body.admin-body *,
+body.admin-body .admin-sidebar {
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+}
+
+html::-webkit-scrollbar,
+body.admin-body *::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+}
+
+/* Save button lives in the sticky header */
+.admin-body .admin-topbar__save {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 40px;
+    padding: 0 14px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+    .admin-body .admin-topbar__save {
+        padding: 0 10px;
+        font-size: 0.72rem;
+    }
+
+    .admin-body .admin-topbar__save svg {
+        display: none;
+    }
+}
+
+/* Hover-only borders for cards, forms, inputs and photos */
+.admin-body .tile {
+    border-color: transparent;
+}
+
+.admin-body .tile:hover,
+.admin-body .tile:focus-within {
+    border-color: var(--admin-border-strong);
+}
+
+.admin-body .stat-card:hover {
+    border-color: color-mix(in srgb, var(--color-accent) 42%, var(--admin-border));
+}
+
+.admin-body .filter-form {
+    border-color: transparent;
+}
+
+.admin-body .filter-form:hover,
+.admin-body .filter-form:focus-within {
+    border-color: var(--admin-border-strong);
+}
+
+.admin-body .field input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.admin-body .field select,
+.admin-body .field textarea,
+.admin-body .field input[type="file"] {
+    border-color: transparent;
+}
+
+.admin-body .field input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):hover,
+.admin-body .field select:hover,
+.admin-body .field textarea:hover,
+.admin-body .field input[type="file"]:hover {
+    border-color: var(--admin-border-strong);
+}
+
+.admin-body .field input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus-visible,
+.admin-body .field select:focus-visible,
+.admin-body .field textarea:focus-visible,
+.admin-body .field input[type="file"]:focus-visible {
+    border-color: var(--color-accent);
+}
+
+.admin-body .admin-photo,
+.admin-body .admin-preview img,
+.admin-body .upload-field__preview,
+.admin-body .upload-inline-preview img,
+.admin-body .logo-preview__sample,
+.admin-body .logo-preview__admin {
+    border: 1px solid transparent;
+    transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.admin-body .admin-photo:hover,
+.admin-body .admin-preview img:hover,
+.admin-body .upload-field__preview:hover,
+.admin-body .upload-inline-preview img:hover,
+.admin-body .logo-preview__sample:hover,
+.admin-body .logo-preview__admin:hover {
+    border-color: var(--admin-border-strong);
+}
+
+.admin-body .admin-photo:hover {
+    transform: translateY(-2px);
+}
