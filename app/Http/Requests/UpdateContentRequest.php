@@ -47,6 +47,7 @@ class UpdateContentRequest extends FormRequest
             'appearance.default_mode' => ['nullable', 'in:dark,light'],
             'appearance.font' => ['nullable', 'string', Rule::in(array_keys(SiteSettings::fontPresets()))],
             'appearance.pattern' => ['nullable', 'boolean'],
+            'appearance.silhouette_color' => ['nullable', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
 
             'vision' => ['required', 'array'],
             'vision.title' => ['required', 'string', 'max:120'],
@@ -155,6 +156,7 @@ class UpdateContentRequest extends FormRequest
             'home_gpx.maps_url.url' => 'Tautan Google Maps harus diawali http:// atau https://.',
             'appearance.default_mode.in' => 'Mode bawaan situs harus gelap atau cerah.',
             'appearance.font.in' => 'Pilihan font situs tidak dikenal.',
+            'appearance.silhouette_color.regex' => 'Warna siluet harus berformat heksadesimal 6 digit, contoh #c6b1ff.',
             'contact.whatsapp.required' => 'Nomor WhatsApp wajib diisi.',
             'theme.array' => 'Format warna situs tidak valid.',
             'theme.*.required_with' => 'Semua warna situs wajib diisi.',

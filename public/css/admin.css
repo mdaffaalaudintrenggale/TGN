@@ -1596,3 +1596,216 @@
         margin-left: auto;
     }
 }
+
+/* Image crop dialog for admin uploads */
+.crop-dialog {
+    width: min(780px, calc(100vw - 32px));
+    max-width: none;
+    max-height: calc(100vh - 32px);
+    padding: 0;
+    margin: auto;
+    overflow: auto;
+    border: 1px solid var(--color-rule);
+    border-radius: 20px;
+    background: var(--color-paper-2);
+    color: var(--color-ink-2);
+    box-shadow: 0 32px 90px -32px rgba(0, 0, 0, 0.85);
+}
+
+.crop-dialog[open] {
+    display: flex;
+    flex-direction: column;
+}
+
+.crop-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(4px);
+}
+
+.crop-dialog__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 22px 14px;
+    border-bottom: 1px solid var(--color-rule);
+}
+
+.crop-dialog__head h2 {
+    margin: 0 0 4px;
+    color: var(--color-ink);
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+
+.crop-dialog__head p {
+    margin: 0;
+    max-width: 58ch;
+    color: var(--color-muted);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+}
+
+.crop-dialog__close {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid var(--color-rule);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--color-ink);
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.crop-dialog__close:hover {
+    background: var(--color-paper-3);
+}
+
+.crop-dialog__close:focus-visible,
+.crop-aspect:focus-visible,
+.crop-dialog .btn:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+}
+
+.crop-dialog__body {
+    display: grid;
+    gap: 14px;
+    padding: 18px 22px;
+    overflow: auto;
+}
+
+.crop-stage {
+    position: relative;
+    margin: 0 auto;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #000;
+    touch-action: none;
+    user-select: none;
+}
+
+.crop-stage img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    user-select: none;
+}
+
+.crop-box {
+    position: absolute;
+    box-sizing: border-box;
+    border: 2px solid #fff;
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.56), inset 0 0 0 1px rgba(0, 0, 0, 0.5);
+    cursor: move;
+    touch-action: none;
+}
+
+.crop-box:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+.crop-handle {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border: 2px solid #111;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.55);
+}
+
+.crop-handle--nw {
+    top: 5px;
+    left: 5px;
+    cursor: nwse-resize;
+}
+
+.crop-handle--ne {
+    top: 5px;
+    right: 5px;
+    cursor: nesw-resize;
+}
+
+.crop-handle--se {
+    right: 5px;
+    bottom: 5px;
+    cursor: nwse-resize;
+}
+
+.crop-handle--sw {
+    bottom: 5px;
+    left: 5px;
+    cursor: nesw-resize;
+}
+
+.crop-dialog__tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+}
+
+.crop-aspects {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.crop-aspect {
+    padding: 7px 13px;
+    border: 1px solid var(--color-rule);
+    border-radius: 999px;
+    background: var(--color-paper-3);
+    color: var(--color-ink-2);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.crop-aspect:hover {
+    border-color: var(--color-ink-2);
+}
+
+.crop-aspect.is-active {
+    border-color: var(--color-ink);
+    background: var(--color-ink);
+    color: var(--color-paper-3);
+}
+
+.crop-dialog__meta {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.crop-dialog__foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 14px 22px 20px;
+    border-top: 1px solid var(--color-rule);
+}
+
+@media (max-width: 640px) {
+    .crop-dialog__head,
+    .crop-dialog__body,
+    .crop-dialog__foot {
+        padding-inline: 16px;
+    }
+
+    .crop-dialog__foot .btn {
+        flex: 1 1 auto;
+    }
+}

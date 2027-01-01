@@ -14,7 +14,7 @@
     <link rel="preload" href="/fonts/manrope-500-latin-7.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/fonts/fonts.css">
     <link rel="stylesheet" href="/css/site.css?v=4">
-    <link rel="stylesheet" href="/css/admin.css?v=6">
+    <link rel="stylesheet" href="/css/admin.css?v=7">
 </head>
 <body class="admin-body">
     <a class="skip-link" href="#konten">Lewati ke konten</a>
@@ -115,6 +115,6 @@
 
     <div class="admin-backdrop" data-admin-nav-close hidden></div>
 
-    <script src="/js/site.js?v=11" defer></script>
+    <script src="/js/site.js?v=12" defer></script>
 </body>
 </html>

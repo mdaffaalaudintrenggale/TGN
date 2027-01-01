@@ -782,6 +782,7 @@ class AdminContentTest extends TestCase
                 'appearance' => [
                     'default_mode' => 'senja',
                     'font' => 'comic-sans',
+                    'silhouette_color' => 'ungu',
                 ],
                 'theme_light' => [
                     'paper' => 'krem',
@@ -793,11 +794,54 @@ class AdminContentTest extends TestCase
                 'hero.background',
                 'appearance.default_mode',
                 'appearance.font',
+                'appearance.silhouette_color',
                 'theme_light.paper',
                 'theme_light.accent',
             ]);
 
         $this->assertDatabaseCount('settings', 0);
+    }
+
+    public function test_silhouette_color_defaults_and_can_be_customized(): void
+    {
+        $this->assertSame('#c6b1ff', SiteSettings::defaults()['appearance']['silhouette_color']);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('--color-silhouette: #c6b1ff;', false);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.content.edit'))
+            ->assertOk()
+            ->assertSee('Warna siluet')
+            ->assertSee('name="appearance[silhouette_color]"', false)
+            ->assertSee('data-theme-hex="silhouette"', false);
+
+        $this->actingAs($this->admin)
+            ->put(route('admin.content.update'), $this->payload([
+                'appearance' => ['silhouette_color' => '#33AA88'],
+            ]))
+            ->assertRedirect(route('admin.content.edit'))
+            ->assertSessionHas('success');
+
+        $this->assertSame('#33aa88', SiteSettings::all()['appearance']['silhouette_color']);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('--color-silhouette: #33aa88;', false);
+
+        auth()->logout();
+        $this->app['auth']->forgetGuards();
+
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee('--color-silhouette: #33aa88;', false);
+
+        $this->actingAs($this->admin)
+            ->put(route('admin.content.update'), $this->payload())
+            ->assertRedirect(route('admin.content.edit'));
+
+        $this->assertSame('#33aa88', SiteSettings::all()['appearance']['silhouette_color']);
     }
 
     public function test_content_editor_shows_logo_size_control_and_live_preview(): void

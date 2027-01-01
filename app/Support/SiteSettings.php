@@ -558,6 +558,7 @@ class SiteSettings
             'default_mode' => 'dark',
             'font' => 'manrope',
             'pattern' => true,
+            'silhouette_color' => '#c6b1ff',
         ];
     }
 

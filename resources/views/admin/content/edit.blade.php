@@ -107,8 +107,8 @@
                         <div class="upload-field__body">
                             <div class="field">
                                 <label for="brand_logo">Logo situs <span class="optional">(opsional)</span></label>
-                                <input id="brand_logo" name="brand[logo]" type="file" accept="image/jpeg,image/png,image/webp" data-image-input @error('brand.logo') aria-invalid="true" aria-describedby="brand_logo_error" @enderror>
-                                <p class="field-hint">Format JPG, PNG, atau WebP, maksimal 2 MB. Logo tampil utuh mengikuti rasio aslinya di header, menu seluler, footer, halaman masuk, dan sidebar panel admin. Bila kosong, situs memakai tanda gelombang bawaan. Berkas baru baru diunggah setelah tombol Simpan diklik; berkas lama dibersihkan otomatis setelah 7 hari.</p>
+                                <input id="brand_logo" name="brand[logo]" type="file" accept="image/jpeg,image/png,image/webp" data-image-input data-crop @error('brand.logo') aria-invalid="true" aria-describedby="brand_logo_error" @enderror>
+                                <p class="field-hint">Format JPG, PNG, atau WebP, maksimal 2 MB. Setelah memilih logo, Anda dapat memotongnya sebelum disimpan. Logo tampil utuh mengikuti rasio hasil potongan di header, menu seluler, footer, halaman masuk, dan sidebar panel admin. Bila kosong, situs memakai tanda gelombang bawaan. Berkas baru baru diunggah setelah tombol Simpan diklik; berkas lama dibersihkan otomatis setelah 7 hari.</p>
                                 @error('brand.logo')<p class="field-error" id="brand_logo_error">{{ $message }}</p>@enderror
                             </div>
 
@@ -248,8 +248,8 @@
                         <div class="upload-field__body">
                             <div class="field">
                                 <label for="hero_image">Ganti foto hero <span class="optional">(opsional)</span></label>
-                                <input id="hero_image" name="hero[image]" type="file" accept="image/jpeg,image/png,image/webp" data-image-input @error('hero.image') aria-invalid="true" aria-describedby="hero_image_error" @enderror>
-                                <p class="field-hint">Format JPG, PNG, atau WebP, maksimal 5 MB. Rasio lanskap 16:9 atau 4:3 paling pas.</p>
+                                <input id="hero_image" name="hero[image]" type="file" accept="image/jpeg,image/png,image/webp" data-image-input data-crop @error('hero.image') aria-invalid="true" aria-describedby="hero_image_error" @enderror>
+                                <p class="field-hint">Format JPG, PNG, atau WebP, maksimal 5 MB. Anda dapat memotong gambar setelah memilih berkas. Rasio lanskap 16:9 atau 4:3 paling pas.</p>
                                 @error('hero.image')<p class="field-error" id="hero_image_error">{{ $message }}</p>@enderror
                             </div>
 
@@ -269,8 +269,8 @@
                         <div class="upload-field__body">
                             <div class="field">
                                 <label for="hero_background">Gambar latar belakang pembuka <span class="optional">(opsional)</span></label>
-                                <input id="hero_background" name="hero[background]" type="file" accept="image/jpeg,image/png,image/webp" data-image-input @error('hero.background') aria-invalid="true" aria-describedby="hero_background_error" @enderror>
-                                <p class="field-hint">Format JPG, PNG, atau WebP, maksimal 5 MB. Tampil di belakang bagian pembuka beranda di atas pola kontur situs. Bila kosong, latar hanya memakai warna dan pola situs.</p>
+                                <input id="hero_background" name="hero[background]" type="file" accept="image/jpeg,image/png,image/webp" data-image-input data-crop @error('hero.background') aria-invalid="true" aria-describedby="hero_background_error" @enderror>
+                                <p class="field-hint">Format JPG, PNG, atau WebP, maksimal 5 MB. Anda dapat memotong gambar setelah memilih berkas. Tampil di belakang bagian pembuka beranda di atas pola kontur situs. Bila kosong, latar hanya memakai warna dan pola situs.</p>
                                 @error('hero.background')<p class="field-error" id="hero_background_error">{{ $message }}</p>@enderror
                             </div>
 
@@ -422,6 +422,24 @@
                     <p class="field-hint">Kontur animasi tampil tipis di belakang seluruh halaman publik dan halaman masuk, mengikuti palet mode yang aktif, dan berhenti bergerak bila pengunjung memilih mode gerak minimal.</p>
                     @error('appearance.pattern')<p class="field-error" id="appearance_pattern_error">{{ $message }}</p>@enderror
                 </div>
+
+                @php
+                    $silhouetteDefault = $appearanceDefaults['silhouette_color'] ?? '#c6b1ff';
+                    $silhouetteOld = old('appearance.silhouette_color', $appearance['silhouette_color'] ?? $silhouetteDefault);
+                    $silhouettePicker = preg_match('/^#[0-9a-fA-F]{6}$/', (string) $silhouetteOld) === 1
+                        ? strtolower((string) $silhouetteOld)
+                        : $silhouetteDefault;
+                @endphp
+
+                <div class="field field--wide theme-field" data-theme-field>
+                    <label for="appearance_silhouette_color">Warna siluet &amp; pola kontur</label>
+                    <div class="theme-field__control">
+                        <input type="color" value="{{ $silhouettePicker }}" data-theme-picker="silhouette" aria-label="Pilih warna siluet dan pola kontur">
+                        <input id="appearance_silhouette_color" name="appearance[silhouette_color]" type="text" value="{{ $silhouetteOld }}" required maxlength="7" pattern="#[0-9a-fA-F]{6}" spellcheck="false" autocomplete="off" data-theme-hex="silhouette" @error('appearance.silhouette_color') aria-invalid="true" aria-describedby="appearance_silhouette_color_error" @enderror>
+                    </div>
+                    <p class="field-hint">Dipakai untuk pola kontur animasi di latar belakang dan garis rute pada visual hero beranda. Bawaan ungu #c6b1ff. Warna ini tampil di mode gelap maupun cerah.</p>
+                    @error('appearance.silhouette_color')<p class="field-error" id="appearance_silhouette_color_error">{{ $message }}</p>@enderror
+                </div>
             </div>
         </section>
 
@@ -530,8 +548,8 @@
                         <div class="upload-field__body">
                             <div class="field">
                                 <label for="about_image">Ganti foto tentang <span class="optional">(opsional)</span></label>
-                                <input id="about_image" name="about[image]" type="file" accept="image/jpeg,image/png,image/webp" data-image-input @error('about.image') aria-invalid="true" aria-describedby="about_image_error" @enderror>
-                                <p class="field-hint">Format JPG, PNG, atau WebP, maksimal 5 MB.</p>
+                                <input id="about_image" name="about[image]" type="file" accept="image/jpeg,image/png,image/webp" data-image-input data-crop @error('about.image') aria-invalid="true" aria-describedby="about_image_error" @enderror>
+                                <p class="field-hint">Format JPG, PNG, atau WebP, maksimal 5 MB. Anda dapat memotong gambar setelah memilih berkas.</p>
                                 @error('about.image')<p class="field-error" id="about_image_error">{{ $message }}</p>@enderror
                             </div>
 

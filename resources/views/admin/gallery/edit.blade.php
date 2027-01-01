@@ -96,8 +96,8 @@
 
                 <div class="field">
                     <label for="image">Ganti berkas foto <span class="optional">(opsional)</span></label>
-                    <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" data-image-input data-preview-selector="#photo-current-preview" @error('image') aria-invalid="true" aria-describedby="image_error" @enderror>
-                    <p class="field-hint">Biarkan kosong bila tidak ingin mengganti foto. Maksimal 5 MB. Berkas baru baru diunggah setelah tombol Simpan perubahan diklik; berkas lama dibersihkan otomatis setelah 7 hari.</p>
+                    <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" data-image-input data-crop data-preview-selector="#photo-current-preview" @error('image') aria-invalid="true" aria-describedby="image_error" @enderror>
+                    <p class="field-hint">Biarkan kosong bila tidak ingin mengganti foto. Maksimal 5 MB. Setelah memilih foto, Anda dapat memotongnya sebelum disimpan. Berkas baru baru diunggah setelah tombol Simpan perubahan diklik; berkas lama dibersihkan otomatis setelah 7 hari.</p>
                     @error('image')<p class="field-error" id="image_error">{{ $message }}</p>@enderror
                 </div>
 

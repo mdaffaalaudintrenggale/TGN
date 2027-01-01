@@ -1093,11 +1093,11 @@ button {
 }
 
 .rv-track-stop-a {
-    stop-color: var(--color-accent);
+    stop-color: var(--color-silhouette, var(--color-accent));
 }
 
 .rv-track-stop-b {
-    stop-color: var(--color-accent-2);
+    stop-color: var(--color-silhouette, var(--color-accent-2));
 }
 
 .rv-track-stop-c {
@@ -1105,12 +1105,12 @@ button {
 }
 
 .rv-track-glow-a {
-    stop-color: var(--color-accent-2);
+    stop-color: var(--color-silhouette, var(--color-accent-2));
     stop-opacity: 0.42;
 }
 
 .rv-track-glow-b {
-    stop-color: var(--color-accent-2);
+    stop-color: var(--color-silhouette, var(--color-accent-2));
     stop-opacity: 0;
 }
 
@@ -4603,7 +4603,7 @@ html[data-pattern="off"] .site-topography {
     position: fixed;
     inset: 0;
     z-index: -1;
-    background-color: var(--color-muted);
+    background-color: var(--color-silhouette, var(--color-muted));
     -webkit-mask: url("/images/pattern-topography.svg") center top / 560px 560px repeat;
     mask: url("/images/pattern-topography.svg") center top / 560px 560px repeat;
     opacity: var(--pattern-opacity, 0.1);

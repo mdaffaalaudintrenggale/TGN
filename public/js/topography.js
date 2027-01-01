@@ -142,10 +142,12 @@ void main() {
         const ink = parseColor(styles.getPropertyValue('--color-ink'), [0.95, 0.95, 0.97]);
         const muted = parseColor(styles.getPropertyValue('--color-muted'), [0.69, 0.68, 0.73]);
         const accent = parseColor(styles.getPropertyValue('--color-accent'), [0.78, 0.69, 1]);
+        const silhouette = parseColor(styles.getPropertyValue('--color-silhouette'), null);
         const isLight = root.dataset.theme === 'light';
-        const color = isLight
-            ? muted
-            : ink.map((channel, index) => channel * 0.72 + accent[index] * 0.28);
+        const color = silhouette
+            || (isLight
+                ? muted
+                : ink.map((channel, index) => channel * 0.72 + accent[index] * 0.28));
         const parsedOpacity = Number.parseFloat(styles.getPropertyValue('--pattern-opacity'));
 
         return {

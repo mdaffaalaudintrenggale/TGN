@@ -140,7 +140,7 @@
 
                 <div class="field field--wide">
                     <label for="pickup_info">Informasi pengambilan race pack <span class="optional">(opsional)</span></label>
-                    <textarea id="pickup_info" name="pickup_info" rows="3" maxlength="2000" placeholder="Contoh: Pengambilan race pack di sekretariat H-2 sampai H-1 pukul 10.00–18.00 WIB. Bawa kode tiket atau QR." @error('pickup_info') aria-invalid="true" aria-describedby="pickup_info_error" @enderror>{{ old('pickup_info', $event->pickup_info) }}</textarea>
+                    <textarea id="pickup_info" name="pickup_info" rows="3" maxlength="2000" placeholder="Contoh: Pengambilan race pack di sekretariat H-2 sampai H-1 pukul 10.00â€“18.00 WIB. Bawa kode tiket atau QR." @error('pickup_info') aria-invalid="true" aria-describedby="pickup_info_error" @enderror>{{ old('pickup_info', $event->pickup_info) }}</textarea>
                     <p class="field-hint">Dikirim ke email peserta bersama nomor peserta dan QR tiket.</p>
                     @error('pickup_info')<p class="field-error" id="pickup_info_error">{{ $message }}</p>@enderror
                 </div>
@@ -236,8 +236,8 @@
                 <div class="upload-field__body">
                     <div class="field">
                         <label for="poster">{{ $isEdit ? 'Ganti poster' : 'Unggah poster' }} <span class="optional">(opsional)</span></label>
-                        <input id="poster" name="poster" type="file" accept="image/jpeg,image/png,image/webp" data-image-input @error('poster') aria-invalid="true" aria-describedby="poster_error" @enderror>
-                        <p class="field-hint">Format JPG, PNG, atau WebP, maksimal 5 MB. Rasio lanskap 4:3 paling pas. Berkas baru baru diunggah setelah tombol Simpan diklik; poster lama dibersihkan otomatis setelah 7 hari.</p>
+                        <input id="poster" name="poster" type="file" accept="image/jpeg,image/png,image/webp" data-image-input data-crop @error('poster') aria-invalid="true" aria-describedby="poster_error" @enderror>
+                        <p class="field-hint">Format JPG, PNG, atau WebP, maksimal 5 MB. Anda dapat memotong gambar setelah memilih berkas. Rasio lanskap 4:3 paling pas. Berkas baru baru diunggah setelah tombol Simpan diklik; poster lama dibersihkan otomatis setelah 7 hari.</p>
                         @error('poster')<p class="field-error" id="poster_error">{{ $message }}</p>@enderror
                     </div>
 

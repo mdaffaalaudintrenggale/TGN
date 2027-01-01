@@ -202,7 +202,7 @@ class ContentController extends Controller
             }
         }
 
-        $appearance = $current['appearance'] ?? $defaults['appearance'];
+        $appearance = array_merge($defaults['appearance'], $current['appearance'] ?? []);
 
         if (is_array($validated['appearance'] ?? null)) {
             $mode = (string) ($validated['appearance']['default_mode'] ?? $appearance['default_mode']);
@@ -218,6 +218,14 @@ class ContentController extends Controller
             }
 
             $appearance['pattern'] = $request->boolean('appearance.pattern');
+
+            if (array_key_exists('silhouette_color', $validated['appearance'])) {
+                $silhouette = strtolower(trim((string) $validated['appearance']['silhouette_color']));
+
+                if (preg_match('/^#[0-9a-f]{6}$/', $silhouette) === 1) {
+                    $appearance['silhouette_color'] = $silhouette;
+                }
+            }
         }
 
         SiteSettings::save([

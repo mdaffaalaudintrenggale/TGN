@@ -84,13 +84,13 @@ class PublicSiteTest extends TestCase
         $this->get(route('home'))
             ->assertOk()
             ->assertSee('class="site-topography" data-topography', false)
-            ->assertSee('/js/topography.js?v=2', false)
-            ->assertSee('/css/public.css?v=14', false);
+            ->assertSee('/js/topography.js?v=3', false)
+            ->assertSee('/css/public.css?v=15', false);
 
         $this->get(route('login'))
             ->assertOk()
             ->assertSee('class="site-topography" data-topography', false)
-            ->assertSee('/js/topography.js?v=2', false);
+            ->assertSee('/js/topography.js?v=3', false);
     }
 
     public function test_registration_form_fields_stay_light_in_light_mode(): void

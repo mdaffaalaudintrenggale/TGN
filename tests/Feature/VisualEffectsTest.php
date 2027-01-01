@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -15,14 +16,45 @@ class VisualEffectsTest extends TestCase
             ->assertOk()
             ->assertSee('data-page-skeleton', false)
             ->assertSee('page-skeleton__card', false)
-            ->assertSee('/css/public.css?v=14', false)
-            ->assertSee('/js/site.js?v=11', false);
+            ->assertSee('/css/public.css?v=15', false)
+            ->assertSee('/js/site.js?v=12', false);
 
         $this->get(route('login'))
             ->assertOk()
             ->assertSee('data-page-skeleton', false)
-            ->assertSee('/css/public.css?v=14', false)
-            ->assertSee('/js/site.js?v=11', false);
+            ->assertSee('/css/public.css?v=15', false)
+            ->assertSee('/js/site.js?v=12', false);
+    }
+
+    public function test_admin_image_inputs_include_client_side_crop_dialog(): void
+    {
+        $script = (string) file_get_contents(public_path('js/site.js'));
+        $adminCss = (string) file_get_contents(public_path('css/admin.css'));
+        $publicCss = (string) file_get_contents(public_path('css/public.css'));
+        $topography = (string) file_get_contents(public_path('js/topography.js'));
+
+        $this->assertStringContainsString('input[type="file"][data-crop]', $script);
+        $this->assertStringContainsString('crop-dialog', $script);
+        $this->assertStringContainsString('canvas.toBlob', $script);
+        $this->assertStringContainsString('DataTransfer', $script);
+        $this->assertStringContainsString('.crop-dialog {', $adminCss);
+        $this->assertStringContainsString('.crop-box {', $adminCss);
+        $this->assertStringContainsString('--color-silhouette', $publicCss);
+        $this->assertStringContainsString('--color-silhouette', $topography);
+
+        $this->actingAs(User::factory()->admin()->create());
+
+        $this->get(route('admin.content.edit'))
+            ->assertOk()
+            ->assertSee('data-image-input data-crop', false);
+
+        $this->get(route('admin.event.create'))
+            ->assertOk()
+            ->assertSee('data-image-input data-crop', false);
+
+        $this->get(route('admin.gallery.index'))
+            ->assertOk()
+            ->assertSee('data-image-input data-crop', false);
     }
 
     public function test_public_styles_define_skeleton_and_reveal_effects(): void
