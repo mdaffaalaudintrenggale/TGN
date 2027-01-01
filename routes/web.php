@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EventController as AdminEventController;
 use App\Http\Controllers\Admin\GalleryController as AdminGalleryController;
 use App\Http\Controllers\Admin\MemberController as AdminMemberController;
+use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
 use App\Http\Controllers\Admin\RegistrationController as AdminRegistrationController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\EventController;
@@ -17,6 +18,7 @@ use App\Http\Controllers\Member\AuthController as MemberAuthController;
 use App\Http\Controllers\Member\DashboardController as MemberDashboardController;
 use App\Http\Controllers\Member\ProfileController as MemberProfileController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\RegistrationController;
 use Illuminate\Support\Facades\Route;
 
@@ -31,6 +33,15 @@ Route::post('/event/{slug}/daftar', [RegistrationController::class, 'store'])
     ->middleware('throttle:registrations')
     ->name('registrations.store');
 Route::get('/tiket/{code}', [RegistrationController::class, 'ticket'])->name('registrations.ticket');
+Route::get('/pembayaran/{code}', [PaymentController::class, 'show'])->name('payment.show');
+Route::post('/pembayaran/webhook/midtrans', [PaymentController::class, 'midtransWebhook'])
+    ->name('payment.midtrans.webhook');
+Route::post('/pembayaran/{code}/bukti', [PaymentController::class, 'submitProof'])
+    ->middleware('throttle:registrations')
+    ->name('payment.proof');
+Route::post('/pembayaran/{code}/midtrans', [PaymentController::class, 'payWithMidtrans'])
+    ->middleware('throttle:registrations')
+    ->name('payment.midtrans');
 
 Route::get('/galeri', [GalleryController::class, 'index'])->name('gallery.index');
 Route::get('/tentang', [PageController::class, 'about'])->name('about');
@@ -72,7 +83,11 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function (): 
     Route::get('pendaftar', [AdminRegistrationController::class, 'index'])->name('registrations.index');
     Route::get('pendaftar/ekspor', [AdminRegistrationController::class, 'export'])->name('registrations.export');
     Route::patch('pendaftar/{registration}', [AdminRegistrationController::class, 'update'])->name('registrations.update');
+    Route::post('pendaftar/{registration}/verifikasi', [AdminRegistrationController::class, 'verifyPayment'])->name('registrations.verify');
     Route::delete('pendaftar/{registration}', [AdminRegistrationController::class, 'destroy'])->name('registrations.destroy');
+
+    Route::get('pembayaran', [AdminPaymentController::class, 'edit'])->name('payments.edit');
+    Route::put('pembayaran', [AdminPaymentController::class, 'update'])->name('payments.update');
 
     Route::get('anggota', [AdminMemberController::class, 'index'])->name('members.index');
     Route::get('anggota/tambah', [AdminMemberController::class, 'create'])->name('members.create');

@@ -35,6 +35,10 @@
             <path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2.5a2.5 2.5 0 0 0 0 5V17a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2.5a2.5 2.5 0 0 0 0-5V7z" />
             <path d="M14 5v3M14 11v2M14 16v3" />
             @break
+        @case('credit-card')
+            <rect x="2.5" y="5" width="19" height="14" rx="3" />
+            <path d="M2.5 10h19M6.5 15h4" />
+            @break
         @case('check')
             <path d="M5 12.5l4.5 4.5L19 7.5" />
             @break

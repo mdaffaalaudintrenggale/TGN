@@ -186,6 +186,8 @@ class EventController extends Controller
             'location' => $validated['location'],
             'city' => $validated['city'],
             'maps_url' => $validated['maps_url'] ?? null,
+            'pickup_location' => $validated['pickup_location'] ?? null,
+            'pickup_info' => $validated['pickup_info'] ?? null,
             'distance_label' => $validated['distance_label'],
             'price' => (int) $validated['price'],
             'quota' => (int) $validated['quota'],

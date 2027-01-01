@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Event;
 use App\Models\Registration;
+use App\Support\PaymentService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -13,6 +14,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class RegistrationController extends Controller
 {
+    public function __construct(private readonly PaymentService $payments) {}
+
     public function index(Request $request): View
     {
         $filters = $this->filters($request);
@@ -42,9 +45,26 @@ class RegistrationController extends Controller
             'status.in' => 'Status pendaftar tidak dikenal.',
         ]);
 
+        if ($validated['status'] === Registration::STATUS_CONFIRMED && ! $registration->isPaid()) {
+            $registration = $this->payments->confirm($registration, $registration->payment_method ?: 'manual');
+
+            return back()->with('success', 'Pembayaran '.$registration->full_name.' dikonfirmasi. Nomor peserta '.$registration->participantNumberLabel().' sudah terbit dan tiket dikirim ke email.');
+        }
+
         $registration->update(['status' => $validated['status']]);
 
         return back()->with('success', 'Status '.$registration->full_name.' diubah menjadi '.strtolower($registration->statusLabel()).'.');
+    }
+
+    public function verifyPayment(Registration $registration): RedirectResponse
+    {
+        if ($registration->isPaid() && $registration->participant_number !== null && $registration->ticket_email_sent_at !== null) {
+            return back()->with('success', 'Pembayaran '.$registration->full_name.' sudah terverifikasi.');
+        }
+
+        $registration = $this->payments->confirm($registration, $registration->payment_method ?: 'manual');
+
+        return back()->with('success', 'Pembayaran '.$registration->full_name.' terverifikasi. Nomor peserta '.$registration->participantNumberLabel().' sudah terbit dan tiket dikirim ke email.');
     }
 
     public function destroy(Registration $registration): RedirectResponse
@@ -78,7 +98,8 @@ class RegistrationController extends Controller
             fputcsv($handle, [
                 'Kode tiket', 'Event', 'Tanggal event', 'Nama lengkap', 'Email', 'WhatsApp',
                 'Gender', 'Tanggal lahir', 'Kontak darurat', 'Telepon darurat', 'Ukuran jersey',
-                'Kategori', 'Catatan', 'Status', 'Waktu daftar',
+                'Kategori', 'Catatan', 'Status', 'Status pembayaran', 'Metode pembayaran',
+                'Nomor peserta', 'Waktu bayar', 'Email tiket terkirim', 'Waktu daftar',
             ], ',', '"', '');
 
             foreach ($registrations as $registration) {
@@ -97,6 +118,11 @@ class RegistrationController extends Controller
                     $registration->category ?? '',
                     $this->csvSafe($registration->notes ?? ''),
                     $statuses[$registration->status] ?? $registration->status,
+                    $registration->paymentStatusLabel(),
+                    $registration->paymentMethodLabel(),
+                    $registration->participantNumberLabel() ?? '',
+                    $registration->paid_at?->format('Y-m-d H:i') ?? '',
+                    $registration->ticket_email_sent_at?->format('Y-m-d H:i') ?? '',
                     $registration->created_at?->format('Y-m-d H:i') ?? '',
                 ], ',', '"', '');
             }

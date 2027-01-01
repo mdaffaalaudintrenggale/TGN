@@ -49,6 +49,10 @@
                     <x-icon name="ticket" />
                     <span>Pendaftar</span>
                 </a>
+                <a class="admin-nav__link {{ request()->routeIs('admin.payments.*') ? 'is-active' : '' }}" href="{{ route('admin.payments.edit') }}" @if (request()->routeIs('admin.payments.*')) aria-current="page" @endif>
+                    <x-icon name="credit-card" />
+                    <span>Pembayaran</span>
+                </a>
                 <a class="admin-nav__link {{ request()->routeIs('admin.members.*') ? 'is-active' : '' }}" href="{{ route('admin.members.index') }}" @if (request()->routeIs('admin.members.*')) aria-current="page" @endif>
                     <x-icon name="users" />
                     <span>Anggota</span>
@@ -111,6 +115,6 @@
 
     <div class="admin-backdrop" data-admin-nav-close hidden></div>
 
-    <script src="/js/site.js?v=10" defer></script>
+    <script src="/js/site.js?v=11" defer></script>
 </body>
 </html>

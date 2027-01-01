@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'title', 'slug', 'category', 'excerpt', 'description', 'highlights', 'rundown',
-    'categories', 'starts_at', 'ends_at', 'location', 'city', 'maps_url',
+    'categories', 'starts_at', 'ends_at', 'location', 'city', 'maps_url', 'pickup_location', 'pickup_info',
     'distance_label', 'price', 'quota', 'poster_url', 'gpx_disk', 'gpx_path', 'gpx_name', 'gpx_size', 'gpx_preview',
     'registration_open', 'status', 'featured',
 ])]
@@ -158,6 +158,11 @@ class Event extends Model
         return $this->price === 0
             ? 'Gratis'
             : 'Rp'.number_format($this->price, 0, ',', '.');
+    }
+
+    public function pickupLocation(): string
+    {
+        return filled($this->pickup_location) ? (string) $this->pickup_location : $this->location;
     }
 
     public function hasGpx(): bool

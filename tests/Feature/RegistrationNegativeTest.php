@@ -178,7 +178,7 @@ class RegistrationNegativeTest extends TestCase
         $response = $this->post(route('registrations.store', $event->slug), $payload);
         $registration = Registration::query()->sole();
 
-        $response->assertRedirect(route('registrations.ticket', $registration->code));
+        $response->assertRedirect(route('payment.show', $registration->code));
         $this->assertDatabaseHas('registrations', ['id' => $registration->id]);
         $this->assertSame('<script>alert("xss")</script>', $registration->full_name);
 

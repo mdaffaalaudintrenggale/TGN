@@ -9,6 +9,8 @@
         $gpxFile = $registration->event->gpx_name ?: 'rute.gpx';
         $gpxTitle = str_replace(':event', $registration->event->title, $regCopy['ticket_gpx_title']);
         $gpxBody = str_replace([':file', ':size'], [$gpxFile, $registration->event->gpxSizeLabel()], $regCopy['ticket_gpx_body']);
+        $pickupLocation = $registration->event->pickupLocation();
+        $pickupInfo = filled($registration->event->pickup_info) ? $registration->event->pickup_info : $regCopy['ticket_pickup_fallback'];
     @endphp
 
     <section class="ticket-section">
@@ -57,7 +59,29 @@
                             <dt>{{ $regCopy['ticket_cost'] }}</dt>
                             <dd>{{ $registration->event->priceLabel() }}</dd>
                         </div>
+                        @if ($registration->participantNumberLabel())
+                            <div>
+                                <dt>{{ $regCopy['ticket_participant_number'] }}</dt>
+                                <dd class="ticket__number">{{ $registration->participantNumberLabel() }}</dd>
+                            </div>
+                        @endif
+                        <div>
+                            <dt>{{ $regCopy['ticket_payment_status'] }}</dt>
+                            <dd>{{ $registration->paymentStatusLabel() }}</dd>
+                        </div>
                     </dl>
+
+                    @if ($registration->isPaid() && $qrSvg)
+                        <div class="ticket-qr">
+                            <div class="ticket-qr__code" role="img" aria-label="QR tiket {{ $registration->code }}">
+                                {!! $qrSvg !!}
+                            </div>
+                            <p class="ticket-qr__caption">{{ $regCopy['ticket_qr_caption'] }}</p>
+                            @if ($registration->ticket_email_sent_at)
+                                <p class="ticket-qr__sent">{{ $regCopy['ticket_email_sent'] }}</p>
+                            @endif
+                        </div>
+                    @endif
                 </div>
 
                 <div class="ticket__stub">
@@ -76,7 +100,13 @@
                     </p>
 
                     <div class="ticket__actions">
-                        <button type="button" class="btn btn--primary btn--block" data-copy-code="{{ $registration->code }}">
+                        @if ($registration->isAwaitingPayment())
+                            <a class="btn btn--primary btn--block" href="{{ route('payment.show', $registration->code) }}">
+                                <x-icon name="credit-card" width="18" height="18" />
+                                <span>{{ $regCopy['ticket_pay_cta'] }}</span>
+                            </a>
+                        @endif
+                        <button type="button" class="btn btn--{{ $registration->isAwaitingPayment() ? 'outline' : 'primary' }} btn--block" data-copy-code="{{ $registration->code }}">
                             <x-icon name="copy" width="18" height="18" />
                             <span>{{ $regCopy['ticket_copy'] }}</span>
                         </button>
@@ -86,6 +116,15 @@
                     </div>
                 </div>
             </article>
+
+            @if ($registration->isPaid())
+                <section class="pickup-card tile" aria-labelledby="pickup-title">
+                    <p class="gpx-card__eyebrow"><x-icon name="map-pin" width="16" height="16" /> {{ $regCopy['ticket_pickup_title'] }}</p>
+                    <h2 id="pickup-title">{{ $regCopy['ticket_pickup_title'] }}</h2>
+                    <p class="pickup-card__location"><strong>{{ $regCopy['ticket_pickup_location'] }}:</strong> {{ $pickupLocation }}</p>
+                    <p class="pickup-card__info">{!! nl2br(e($pickupInfo)) !!}</p>
+                </section>
+            @endif
 
             @if ($registration->isActive() && $registration->event->hasGpx())
                 <section class="gpx-card gpx-card--ticket tile" aria-labelledby="gpx-title">

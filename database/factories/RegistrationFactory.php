@@ -35,21 +35,49 @@ class RegistrationFactory extends Factory
             'category' => '10K',
             'notes' => null,
             'status' => Registration::STATUS_PENDING,
+            'payment_status' => Registration::PAYMENT_UNPAID,
         ];
     }
 
     public function confirmed(): static
     {
-        return $this->state(fn (): array => ['status' => Registration::STATUS_CONFIRMED]);
+        return $this->state(fn (): array => [
+            'status' => Registration::STATUS_CONFIRMED,
+            'payment_status' => Registration::PAYMENT_PAID,
+            'payment_method' => 'manual',
+            'paid_at' => now(),
+        ]);
     }
 
     public function attended(): static
     {
-        return $this->state(fn (): array => ['status' => Registration::STATUS_ATTENDED]);
+        return $this->state(fn (): array => [
+            'status' => Registration::STATUS_ATTENDED,
+            'payment_status' => Registration::PAYMENT_PAID,
+            'payment_method' => 'manual',
+            'paid_at' => now(),
+        ]);
     }
 
     public function cancelled(): static
     {
         return $this->state(fn (): array => ['status' => Registration::STATUS_CANCELLED]);
+    }
+
+    public function paymentReview(): static
+    {
+        return $this->state(fn (): array => [
+            'payment_status' => Registration::PAYMENT_REVIEW,
+            'payment_method' => 'bank_transfer',
+        ]);
+    }
+
+    public function paid(string $method = 'manual'): static
+    {
+        return $this->state(fn (): array => [
+            'payment_status' => Registration::PAYMENT_PAID,
+            'payment_method' => $method,
+            'paid_at' => now(),
+        ]);
     }
 }

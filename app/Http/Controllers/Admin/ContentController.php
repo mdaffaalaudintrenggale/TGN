@@ -250,6 +250,7 @@ class ContentController extends Controller
                 'address' => (string) ($validated['contact']['address'] ?? ''),
                 'maps_url' => (string) ($validated['contact']['maps_url'] ?? ''),
             ],
+            'payment' => $current['payment'] ?? $defaults['payment'],
             'theme' => $theme,
             'theme_light' => $themeLight,
             'copy' => $current['copy'] ?? $defaults['copy'],

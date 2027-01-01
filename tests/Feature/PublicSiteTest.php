@@ -85,7 +85,7 @@ class PublicSiteTest extends TestCase
             ->assertOk()
             ->assertSee('class="site-topography" data-topography', false)
             ->assertSee('/js/topography.js?v=2', false)
-            ->assertSee('/css/public.css?v=13', false);
+            ->assertSee('/css/public.css?v=14', false);
 
         $this->get(route('login'))
             ->assertOk()

@@ -39,6 +39,8 @@ class StoreEventRequest extends FormRequest
             'location' => ['required', 'string', 'max:160'],
             'city' => ['required', 'string', 'max:60'],
             'maps_url' => ['nullable', 'url', 'max:255'],
+            'pickup_location' => ['nullable', 'string', 'max:160'],
+            'pickup_info' => ['nullable', 'string', 'max:2000'],
             'distance_label' => ['required', 'string', 'max:40'],
             'price' => ['required', 'integer', 'min:0', 'max:100000000'],
             'quota' => ['required', 'integer', 'min:1', 'max:100000'],

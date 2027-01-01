@@ -513,7 +513,10 @@
             }
 
             if (label) {
-                label.textContent = copied ? 'Kode tersalin' : 'Salin manual: ' + code;
+                const doneLabel = button.dataset.copyDone || 'Kode tersalin';
+                const manualPrefix = button.dataset.copyManual || 'Salin manual: ';
+
+                label.textContent = copied ? doneLabel : manualPrefix + code;
 
                 window.setTimeout(() => {
                     label.textContent = original;

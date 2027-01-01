@@ -279,6 +279,8 @@ class EventSeeder extends Seeder
                     'location' => $data['location'],
                     'city' => 'Bandung',
                     'maps_url' => 'https://maps.google.com/?q='.urlencode($data['location']),
+                    'pickup_location' => 'Sekretariat Gelombang Run, Jl. Dipatiukur No. 12, Bandung',
+                    'pickup_info' => 'Pengambilan race pack dibuka H-2 hingga H-1 pukul 10.00–18.00 WIB. Tunjukkan kode tiket atau QR saat mengambil race pack.',
                     'distance_label' => $data['distance_label'],
                     'price' => $data['price'],
                     'quota' => $data['quota'],

@@ -31,7 +31,7 @@
     <link rel="preload" href="/fonts/manrope-500-latin-7.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/manrope-700-latin-13.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/fonts/fonts.css">
-    <link rel="stylesheet" href="/css/public.css?v=13">
+    <link rel="stylesheet" href="/css/public.css?v=14">
     @include('partials.theme')
     @stack('head')
 </head>
@@ -236,7 +236,7 @@
         </div>
     </footer>
 
-    <script src="/js/site.js?v=10" defer></script>
+    <script src="/js/site.js?v=11" defer></script>
     <script src="/js/topography.js?v=2" defer></script>
     @stack('scripts')
 </body>

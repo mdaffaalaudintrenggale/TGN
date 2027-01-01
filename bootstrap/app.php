@@ -23,6 +23,10 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->web(append: [PurgePendingUploads::class]);
 
+        $middleware->validateCsrfTokens(except: [
+            'pembayaran/webhook/midtrans',
+        ]);
+
         // Vercel terminates TLS at its edge and forwards X-Forwarded-* headers
         // to the container, so trust them for HTTPS detection and client IPs.
         $middleware->trustProxies(at: '*');

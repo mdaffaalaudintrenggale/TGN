@@ -68,10 +68,13 @@ class RegistrationTest extends TestCase
 
         $registration = Registration::query()->sole();
 
-        $response->assertRedirect(route('registrations.ticket', $registration->code));
+        $response->assertRedirect(route('payment.show', $registration->code));
 
         $this->assertMatchesRegularExpression('/^GR-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/', $registration->code);
         $this->assertSame(Registration::STATUS_PENDING, $registration->status);
+        $this->assertSame(Registration::PAYMENT_UNPAID, $registration->payment_status);
+        $this->assertNull($registration->participant_number);
+        $this->assertNull($registration->paid_at);
         $this->assertSame('raka.pratama@example.com', $registration->email);
         $this->assertSame('081298765432', $registration->phone);
         $this->assertSame('081311112222', $registration->emergency_phone);
@@ -82,6 +85,7 @@ class RegistrationTest extends TestCase
             ->assertSee($registration->code)
             ->assertSee('Raka Pratama')
             ->assertSee($event->title)
+            ->assertSee('Lanjutkan pembayaran')
             ->assertDontSee('raka.pratama@example.com')
             ->assertDontSee('081298765432')
             ->assertDontSee('081311112222');

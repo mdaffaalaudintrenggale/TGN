@@ -95,9 +95,23 @@ class SiteSettings
                 'address' => 'Sekretariat: Jl. Dipatiukur No. 21, Bandung, Jawa Barat',
                 'maps_url' => 'https://maps.google.com/?q=Gedung+Sate+Bandung',
             ],
+            'payment' => self::paymentDefaults(),
             'theme' => self::themeDefaults(),
             'theme_light' => self::themeLightDefaults(),
             'copy' => self::copyDefaults(),
+        ];
+    }
+
+    /**
+     * @return array{qris_image_url: string|null, qris_merchant_name: string, bank_accounts: list<array{bank: string, account_number: string, account_name: string}>, instructions: string}
+     */
+    public static function paymentDefaults(): array
+    {
+        return [
+            'qris_image_url' => null,
+            'qris_merchant_name' => 'Gelombang Run',
+            'bank_accounts' => [],
+            'instructions' => 'Pilih salah satu metode pembayaran, selesaikan pembayaran, lalu unggah bukti pembayaran agar panitia dapat memverifikasi pendaftaran Anda.',
         ];
     }
 
@@ -375,6 +389,61 @@ class SiteSettings
                     'ticket_detail' => $field('Tombol detail event', 60, 'Lihat detail event'),
                     'ticket_other' => $field('Tombol pilih event lain', 60, 'Pilih event lain'),
                     'ticket_home' => $field('Tautan kembali ke beranda', 60, 'Kembali ke beranda'),
+                    'ticket_participant_number' => $field('Label nomor peserta', 40, 'Nomor peserta'),
+                    'ticket_payment_status' => $field('Label status pembayaran', 40, 'Status pembayaran'),
+                    'ticket_qr_caption' => $field('Keterangan QR tiket', 160, 'Tunjukkan QR ini saat pengambilan race pack.'),
+                    'ticket_pickup_title' => $field('Judul pengambilan race pack', 60, 'Pengambilan race pack'),
+                    'ticket_pickup_location' => $field('Label lokasi pengambilan', 40, 'Lokasi pengambilan'),
+                    'ticket_pickup_fallback' => $field('Pesan pengambilan bawaan', 200, 'Tunjukkan kode tiket atau QR kepada panitia saat pengambilan race pack.'),
+                    'ticket_pay_cta' => $field('Tombol lanjutkan pembayaran', 60, 'Lanjutkan pembayaran'),
+                    'ticket_email_sent' => $field('Catatan tiket terkirim ke email', 160, 'Tiket dan QR juga sudah dikirim ke email Anda.'),
+                    'payment_meta_title' => $field('Judul tab browser pembayaran', 80, 'Pembayaran :code', 'text', 'Gunakan :code untuk kode tiket.'),
+                    'payment_crumb' => $field('Teks remah roti pembayaran', 40, 'Pembayaran'),
+                    'payment_title' => $field('Judul halaman pembayaran', 80, 'Selesaikan pembayaran'),
+                    'payment_intro' => $field('Pengantar halaman pembayaran', 240, 'Pilih metode pembayaran di bawah ini. Setelah membayar, unggah bukti pembayaran agar panitia bisa memverifikasi pendaftaran Anda.', 'textarea'),
+                    'payment_status_label' => $field('Label status pembayaran', 40, 'Status pembayaran'),
+                    'payment_amount_label' => $field('Label total pembayaran', 40, 'Total pembayaran'),
+                    'payment_method_label' => $field('Label metode pembayaran', 40, 'Metode pembayaran'),
+                    'payment_qris_title' => $field('Judul QRIS', 60, 'Scan QRIS'),
+                    'payment_qris_note' => $field('Catatan QRIS', 200, 'Scan kode QRIS berikut dari aplikasi e-wallet atau mobile banking Anda, lalu masukkan nominal sesuai total pembayaran.'),
+                    'payment_qris_empty' => $field('Pesan bila QRIS belum diunggah', 160, 'Gambar QRIS belum diunggah panitia. Silakan gunakan transfer bank atau hubungi panitia.'),
+                    'payment_bank_title' => $field('Judul transfer bank', 60, 'Transfer bank'),
+                    'payment_bank_note' => $field('Catatan transfer bank', 200, 'Transfer ke salah satu rekening berikut, lalu simpan bukti transfer untuk diunggah.'),
+                    'payment_bank_empty' => $field('Pesan bila rekening belum tersedia', 160, 'Rekening bank belum tersedia. Silakan hubungi panitia untuk informasi pembayaran.'),
+                    'payment_instructions_title' => $field('Judul cara pembayaran', 60, 'Cara pembayaran'),
+                    'payment_proof_title' => $field('Judul konfirmasi pembayaran', 80, 'Konfirmasi pembayaran'),
+                    'payment_proof_note' => $field('Catatan konfirmasi pembayaran', 200, 'Sudah membayar? Unggah foto atau tangkapan layar bukti pembayaran (JPG, PNG, atau WebP, maksimal 5 MB).'),
+                    'payment_proof_label' => $field('Label unggah bukti', 60, 'Unggah bukti pembayaran'),
+                    'payment_proof_submit' => $field('Tombol kirim bukti', 60, 'Kirim bukti pembayaran'),
+                    'payment_midtrans_submit' => $field('Tombol bayar otomatis', 60, 'Bayar otomatis'),
+                    'payment_copy_account' => $field('Tombol salin nomor rekening', 60, 'Salin nomor rekening'),
+                    'payment_back_ticket' => $field('Tautan kembali ke tiket', 60, 'Kembali ke tiket'),
+                    'payment_review_title' => $field('Judul bukti sedang diperiksa', 80, 'Bukti pembayaran sedang diperiksa'),
+                    'payment_review_body' => $field('Pesan bukti sedang diperiksa', 220, 'Panitia akan memverifikasi pembayaran Anda. Nomor peserta, QR, dan informasi pengambilan race pack akan dikirim ke email Anda setelah pembayaran dikonfirmasi.'),
+                    'payment_paid_title' => $field('Judul pembayaran diterima', 80, 'Pembayaran sudah diterima'),
+                    'payment_paid_body' => $field('Pesan pembayaran diterima', 220, 'Nomor peserta, QR tiket, dan informasi pengambilan race pack sudah dikirim ke email Anda.'),
+                    'payment_failed_title' => $field('Judul pembayaran gagal', 80, 'Pembayaran belum berhasil'),
+                    'payment_failed_body' => $field('Pesan pembayaran gagal', 220, 'Silakan coba lagi atau unggah bukti pembayaran manual di bawah.'),
+                ],
+            ],
+            'email' => [
+                'label' => 'Email tiket peserta',
+                'description' => 'Isi email otomatis yang dikirim ke peserta setelah pembayaran dikonfirmasi, lengkap dengan nomor peserta dan QR tiket.',
+                'fields' => [
+                    'ticket_subject' => $field('Subjek email tiket', 120, 'Tiket :event Anda sudah aktif', 'text', 'Gunakan :event untuk nama event.'),
+                    'ticket_greeting' => $field('Sapaan email', 80, 'Halo :name,', 'text', 'Gunakan :name untuk nama peserta.'),
+                    'ticket_heading' => $field('Judul email', 120, 'Pembayaran diterima. Tiket Anda sudah aktif.'),
+                    'ticket_intro' => $field('Pengantar email', 320, 'Nomor peserta dan QR tiket Anda sudah terbit. Tunjukkan QR atau kode tiket saat pengambilan race pack.', 'textarea'),
+                    'ticket_event_label' => $field('Label event di email', 40, 'Event'),
+                    'ticket_schedule_label' => $field('Label jadwal di email', 40, 'Jadwal'),
+                    'ticket_code_label' => $field('Label kode tiket di email', 40, 'Kode tiket'),
+                    'ticket_participant_label' => $field('Label nomor peserta di email', 40, 'Nomor peserta'),
+                    'ticket_category_label' => $field('Label kategori di email', 40, 'Kategori'),
+                    'ticket_pickup_title' => $field('Judul pengambilan race pack di email', 60, 'Pengambilan race pack'),
+                    'ticket_pickup_location_label' => $field('Label lokasi pengambilan', 40, 'Lokasi'),
+                    'ticket_qr_caption' => $field('Keterangan QR di email', 160, 'QR tiket peserta.'),
+                    'ticket_button' => $field('Tombol buka tiket di email', 60, 'Buka tiket online'),
+                    'ticket_footer' => $field('Catatan kaki email', 240, 'Email ini dikirim otomatis oleh :site. Simpan QR terlampir dan tunjukkan saat pengambilan race pack.', 'textarea', 'Gunakan :site untuk nama situs.'),
                 ],
             ],
             'auth' => [

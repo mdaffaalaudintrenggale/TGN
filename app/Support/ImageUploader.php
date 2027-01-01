@@ -17,7 +17,7 @@ class ImageUploader
      *
      * @var list<string>
      */
-    private const KINDS = ['logo', 'hero', 'hero-bg', 'about', 'poster', 'gallery'];
+    private const KINDS = ['logo', 'hero', 'hero-bg', 'about', 'poster', 'gallery', 'payment', 'payment-proof'];
 
     /**
      * Allowed image extensions mapped to the MIME type sent to Supabase Storage.

@@ -39,6 +39,8 @@ class EventFactory extends Factory
             'location' => 'Taman Film',
             'city' => 'Bandung',
             'maps_url' => 'https://maps.google.com/?q=Taman+Film+Bandung',
+            'pickup_location' => 'Taman Film, Jl. Balai Kota',
+            'pickup_info' => 'Tunjukkan kode tiket atau QR peserta di meja pengambilan race pack mulai pukul 05.00 WIB.',
             'distance_label' => '12 km',
             'price' => 0,
             'quota' => 50,

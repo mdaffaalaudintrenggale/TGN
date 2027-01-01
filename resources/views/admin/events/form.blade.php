@@ -130,6 +130,20 @@
                     <input id="maps_url" name="maps_url" type="url" value="{{ old('maps_url', $event->maps_url) }}" maxlength="255" placeholder="https://maps.google.com/?q=..." @error('maps_url') aria-invalid="true" aria-describedby="maps_url_error" @enderror>
                     @error('maps_url')<p class="field-error" id="maps_url_error">{{ $message }}</p>@enderror
                 </div>
+
+                <div class="field">
+                    <label for="pickup_location">Lokasi pengambilan race pack <span class="optional">(opsional)</span></label>
+                    <input id="pickup_location" name="pickup_location" type="text" value="{{ old('pickup_location', $event->pickup_location) }}" maxlength="160" placeholder="Kosongkan untuk memakai titik kumpul" @error('pickup_location') aria-invalid="true" aria-describedby="pickup_location_error" @enderror>
+                    <p class="field-hint">Ditampilkan di tiket, email peserta, dan halaman pembayaran setelah pembayaran terkonfirmasi.</p>
+                    @error('pickup_location')<p class="field-error" id="pickup_location_error">{{ $message }}</p>@enderror
+                </div>
+
+                <div class="field field--wide">
+                    <label for="pickup_info">Informasi pengambilan race pack <span class="optional">(opsional)</span></label>
+                    <textarea id="pickup_info" name="pickup_info" rows="3" maxlength="2000" placeholder="Contoh: Pengambilan race pack di sekretariat H-2 sampai H-1 pukul 10.00–18.00 WIB. Bawa kode tiket atau QR." @error('pickup_info') aria-invalid="true" aria-describedby="pickup_info_error" @enderror>{{ old('pickup_info', $event->pickup_info) }}</textarea>
+                    <p class="field-hint">Dikirim ke email peserta bersama nomor peserta dan QR tiket.</p>
+                    @error('pickup_info')<p class="field-error" id="pickup_info_error">{{ $message }}</p>@enderror
+                </div>
             </div>
         </section>
 

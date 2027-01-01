@@ -79,6 +79,7 @@
                             <th scope="col">Event</th>
                             <th scope="col">Kategori</th>
                             <th scope="col">Kontak</th>
+                            <th scope="col">Pembayaran</th>
                             <th scope="col">Status</th>
                             <th scope="col"><span class="visually-hidden">Aksi</span></th>
                         </tr>
@@ -117,6 +118,31 @@
                                         <span class="table-sub">-</span>
                                     @endif
                                     <span class="table-sub">{{ $registration->gender ?? 'Gender belum diisi' }}</span>
+                                </td>
+                                <td>
+                                    <span class="tag tag--{{ $registration->payment_status === 'paid' ? 'open' : ($registration->payment_status === 'review' ? 'warn' : 'muted') }}">{{ $registration->paymentStatusLabel() }}</span>
+                                    <span class="table-sub">{{ $registration->paymentMethodLabel() }}</span>
+                                    @if ($registration->participantNumberLabel())
+                                        <span class="table-sub">No. peserta: {{ $registration->participantNumberLabel() }}</span>
+                                    @endif
+                                    @if ($registration->payment_reference)
+                                        <span class="table-sub">Ref: {{ $registration->payment_reference }}</span>
+                                    @endif
+                                    @if ($registration->paid_at)
+                                        <span class="table-sub">Bayar: {{ $registration->paid_at->locale('id')->translatedFormat('j M Y, H.i') }}</span>
+                                    @endif
+                                    @if ($registration->ticket_email_sent_at)
+                                        <span class="table-sub">Email tiket: {{ $registration->ticket_email_sent_at->locale('id')->translatedFormat('j M Y, H.i') }}</span>
+                                    @endif
+                                    @if ($registration->payment_proof_url)
+                                        <span class="table-sub"><a class="table-title" href="{{ $registration->payment_proof_url }}" target="_blank" rel="noopener">Lihat bukti bayar</a></span>
+                                    @endif
+                                    @if (! $registration->isPaid() || $registration->participant_number === null)
+                                        <form class="status-form" method="POST" action="{{ route('admin.registrations.verify', $registration) }}">
+                                            @csrf
+                                            <button type="submit" class="btn btn--outline btn--xs">Verifikasi pembayaran</button>
+                                        </form>
+                                    @endif
                                 </td>
                                 <td>
                                     <span class="tag tag--{{ $registration->status === 'pending' ? 'warn' : ($registration->status === 'cancelled' ? 'muted' : 'open') }}">{{ $registration->statusLabel() }}</span>

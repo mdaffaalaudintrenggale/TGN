@@ -15,14 +15,14 @@ class VisualEffectsTest extends TestCase
             ->assertOk()
             ->assertSee('data-page-skeleton', false)
             ->assertSee('page-skeleton__card', false)
-            ->assertSee('/css/public.css?v=13', false)
-            ->assertSee('/js/site.js?v=10', false);
+            ->assertSee('/css/public.css?v=14', false)
+            ->assertSee('/js/site.js?v=11', false);
 
         $this->get(route('login'))
             ->assertOk()
             ->assertSee('data-page-skeleton', false)
-            ->assertSee('/css/public.css?v=13', false)
-            ->assertSee('/js/site.js?v=10', false);
+            ->assertSee('/css/public.css?v=14', false)
+            ->assertSee('/js/site.js?v=11', false);
     }
 
     public function test_public_styles_define_skeleton_and_reveal_effects(): void

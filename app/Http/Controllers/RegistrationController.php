@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreRegistrationRequest;
 use App\Models\Event;
 use App\Models\Registration;
+use App\Support\PaymentService;
+use App\Support\QrCode;
 use App\Support\RegistrationCode;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -15,7 +17,10 @@ use Illuminate\Validation\ValidationException;
 
 class RegistrationController extends Controller
 {
-    public function __construct(private readonly RegistrationCode $registrationCode) {}
+    public function __construct(
+        private readonly RegistrationCode $registrationCode,
+        private readonly PaymentService $payments,
+    ) {}
 
     public function create(Request $request, string $slug): View|RedirectResponse
     {
@@ -101,8 +106,16 @@ class RegistrationController extends Controller
             ]);
         }
 
+        if ($event->price <= 0) {
+            $registration = $this->payments->confirm($registration, 'free');
+
+            return redirect()
+                ->route('registrations.ticket', $registration->code)
+                ->with('registered', true);
+        }
+
         return redirect()
-            ->route('registrations.ticket', $registration->code)
+            ->route('payment.show', $registration->code)
             ->with('registered', true);
     }
 
@@ -113,7 +126,14 @@ class RegistrationController extends Controller
             ->where('code', strtoupper(trim($code)))
             ->firstOrFail();
 
-        return view('registrations.ticket', compact('registration'));
+        $qrSvg = $registration->isPaid()
+            ? QrCode::svg(route('registrations.ticket', $registration->code), 220)
+            : null;
+
+        return view('registrations.ticket', [
+            'registration' => $registration,
+            'qrSvg' => $qrSvg,
+        ]);
     }
 
     private function findPublishedEvent(string $slug): Event

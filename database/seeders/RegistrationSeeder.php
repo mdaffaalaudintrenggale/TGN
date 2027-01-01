@@ -41,6 +41,7 @@ class RegistrationSeeder extends Seeder
             }
 
             $isPast = $event->starts_at->isPast();
+            $participantNumber = 0;
 
             for ($i = 0; $i < $count; $i++) {
                 $name = fake('id_ID')->name();
@@ -65,6 +66,13 @@ class RegistrationSeeder extends Seeder
                 }
 
                 $createdAt = now()->subDays(random_int(1, 24))->subMinutes(random_int(0, 600));
+                $isPaid = in_array($status, [Registration::STATUS_CONFIRMED, Registration::STATUS_ATTENDED], true);
+                $paidAt = $isPaid ? $createdAt->copy()->addMinutes(15) : null;
+                $paymentMethod = $isPaid ? ($event->price <= 0 ? 'free' : 'manual') : null;
+
+                if ($isPaid) {
+                    $participantNumber++;
+                }
 
                 Registration::query()->create([
                     'event_id' => $event->id,
@@ -80,6 +88,11 @@ class RegistrationSeeder extends Seeder
                     'category' => $event->categoryOptions()[$i % count($event->categoryOptions())],
                     'notes' => $i % 7 === 0 ? 'Punya riwayat asma ringan, membawa inhaler sendiri.' : null,
                     'status' => $status,
+                    'payment_status' => $isPaid ? Registration::PAYMENT_PAID : Registration::PAYMENT_UNPAID,
+                    'payment_method' => $paymentMethod,
+                    'paid_at' => $paidAt,
+                    'participant_number' => $isPaid ? $participantNumber : null,
+                    'ticket_email_sent_at' => $paidAt,
                     'created_at' => $createdAt,
                     'updated_at' => $createdAt,
                 ]);
